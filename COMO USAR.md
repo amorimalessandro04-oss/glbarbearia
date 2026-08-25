@@ -102,40 +102,34 @@ O ícone da GL Barbearia aparece junto com os outros apps, abre em tela cheia, s
 
 ---
 
-## 6. Os dois links para mandar (versão online)
+## 6. Os dois links para mandar (o app no ar)
 
-O app está publicado na internet, de graça, no GitHub Pages. Qualquer pessoa abre
-pelo celular, **sem instalar nada e sem fazer login** — e não depende do seu
-computador estar ligado.
+O app está publicado na Cloudflare, de graça, com **agenda compartilhada de
+verdade**: o horário que qualquer cliente marcar, de qualquer celular, cai na
+sua fila na hora. Não depende do seu computador estar ligado.
 
 | Para quem | Link |
 |---|---|
-| **Cliente** (quem vai cortar o cabelo) | https://amorimalessandro04-oss.github.io/glbarbearia/ |
-| **Dono** (painel do Gustavo) | https://amorimalessandro04-oss.github.io/glbarbearia/dono/ |
+| **Cliente** (quem vai cortar o cabelo) | https://glbarbearia.pages.dev/ |
+| **Dono** (painel do Gustavo) | https://glbarbearia.pages.dev/dono/ |
 
-A senha do painel aparece na própria tela de entrada: `gl@2026`.
+Senha do painel: `gl@2026` — troque em *Ajustes → Trocar a senha*.
 
-Os dois endereços dividem os mesmos dados dentro do aparelho: se a pessoa agendar
-pelo link do cliente e depois abrir o link do dono **no mesmo celular**, o horário
-está lá na fila. O aviso de "você é o próximo" aparece como um balão igual ao do
-celular quando o dono toca em **▶ Iniciar**.
+O botão **🔔 Chamar** e o **▶ Iniciar** avisam **o celular do cliente**, não o seu.
+O aviso aparece assim que ele abrir o app (que confere sozinho a cada 25 segundos).
 
-Cada pessoa que abre tem os próprios dados, guardados no aparelho dela. O rodapé
-tem o botão **Reiniciar a demonstração** para voltar tudo ao começo.
+Os endereços antigos (`amorimalessandro04-oss.github.io/glbarbearia`) continuam
+funcionando: levam automaticamente para os novos, então nenhum link que você já
+mandou fica para trás.
 
-**O que só o app com servidor faz:** notificação chegando com o app fechado e a
-agenda de verdade compartilhada entre o celular do dono e o dos clientes. Na versão
-online, cada aparelho tem a sua cópia.
-
-Depois de mexer em qualquer coisa do app, atualize o site com:
+Para atualizar o app depois de mexer em alguma coisa:
 
 ```
-node tools/gerar-site.js
-git add -A && git commit -m "atualiza o site" && git push
+node tools/publicar-nuvem.js
 ```
 
-O código também está no GitHub: https://github.com/amorimalessandro04-oss/glbarbearia
-(os dados da barbearia e as chaves de notificação **não** vão para lá).
+O código está no GitHub: https://github.com/amorimalessandro04-oss/glbarbearia
+(os dados da barbearia **não** vão para lá — ficam no banco da Cloudflare).
 
 ---
 

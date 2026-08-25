@@ -3,12 +3,14 @@
 App instalável (Android/iOS) com tela do cliente e painel do dono.
 Manual de uso: **[COMO USAR.md](COMO%20USAR.md)**.
 
-**No ar (versão de demonstração, sem servidor):**
+**No ar** (Cloudflare Pages + D1, agenda compartilhada entre todos os aparelhos):
 
-- Cliente — https://amorimalessandro04-oss.github.io/glbarbearia/
-- Painel do dono — https://amorimalessandro04-oss.github.io/glbarbearia/dono/
+- Cliente — https://glbarbearia.pages.dev/
+- Painel do dono — https://glbarbearia.pages.dev/dono/
 
-**Com servidor (agenda compartilhada e notificação de verdade):**
+Publicar uma atualização: `node tools/publicar-nuvem.js`
+
+**Rodando na própria máquina** (mesmo app, banco em arquivo):
 
 ```
 node server/server.js     →  http://localhost:3000
@@ -29,17 +31,18 @@ public/
   js/app.js      lógica do cliente
   js/admin.js    lógica do painel
   sw.js          cache offline + recebimento das notificações
+functions/
+  api/[[rota]].js   a API na nuvem: mesmas rotas de server/, banco em D1
+  _lib/             regras da agenda e acesso ao banco
 docs/
-  index.html     versão estática do cliente (GitHub Pages)
-  dono/          versão estática do painel
+  index.html     leva os endereços antigos do GitHub Pages para o novo app
 tools/
   criar-icones.js   gera os ícones em PNG puro (sem dependências)
   aplicar-logo.js   troca os ícones pela logo real (usa sharp)
-  gerar-site.js     monta docs/ a partir do app: o servidor vira demo-api.js
-  demo-api.js       as mesmas rotas do servidor, rodando no navegador
-  teste.js          teste de ponta a ponta da API
+  publicar-nuvem.js publica na Cloudflare (banco, tabelas e envio)
+  teste.js          teste de ponta a ponta da API (aceita a URL do site no ar)
   telas.js          passeia pelo app num navegador e fotografa as telas
-  testar-site.js    testa docs/ (aceita uma URL para testar o site publicado)
+  teste-dois-aparelhos.js  confere que dois celulares diferentes se enxergam
 data/
   banco.json     todos os dados (backup automático em data/backups/)
                  fora do repositório, junto com as chaves de notificação

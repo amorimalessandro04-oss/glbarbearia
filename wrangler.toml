@@ -12,4 +12,4 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "glbarbearia"
-database_id = "PREENCHER_NO_PRIMEIRO_DEPLOY"
+database_id = "f2629b85-d965-40d8-b520-8f6ff2cceb2d"
