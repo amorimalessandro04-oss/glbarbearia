@@ -35,7 +35,7 @@ pagina.on('dialog', async (d) => d.accept());
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 const ok = (c, t) => console.log(`  ${c ? '[OK]  ' : '[FALHA]'} ${t}`);
 const foto = (n) => pagina.screenshot({ path: `D:\\GLBarbearia\\_telas\\site-${n}.png` });
-const base = `http://localhost:${PORTA}`;
+const base = process.argv[2] || `http://localhost:${PORTA}`;
 
 console.log('\n=== TELA DO CLIENTE ===');
 await pagina.goto(`${base}/`, { waitUntil: 'networkidle2' });
@@ -113,6 +113,11 @@ await pagina.evaluate(() => document.querySelector('#filaHoje [data-acao="inicia
 await pausa(900);
 ok(await pagina.$eval('#balaoNotificacao', (e) => e.classList.contains('mostra')), 'aviso do próximo cliente disparou');
 await foto('04-notificacao');
+
+// endereços que começam com "/" sairiam da pasta do projeto no GitHub Pages
+const absolutos = await pagina.evaluate(() => [...document.querySelectorAll('[href^="/"], [src^="/"]')]
+  .map((e) => e.getAttribute('href') || e.getAttribute('src')));
+ok(absolutos.length === 0, absolutos.length ? `links que saem do projeto: ${absolutos.join(', ')}` : 'nenhum link aponta para fora da pasta do projeto');
 
 console.log('\n=== ERROS DE JAVASCRIPT ===');
 console.log(erros.length ? erros.map((e) => '  ' + e).join('\n') : '  nenhum');

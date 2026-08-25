@@ -28,6 +28,8 @@ function corpoDe(arquivo, subindo = '') {
   return corpo
     .replace(/<script[\s\S]*?<\/script>/g, '')
     .replace(/(src|href)="\/img\//g, `$1="${subindo}img/`)
+    // no GitHub Pages o site mora numa subpasta: um href="/" sairia do projeto
+    .replace(/href="\/"/g, `href="${subindo || './'}"`)
     .trim();
 }
 

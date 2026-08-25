@@ -102,29 +102,40 @@ O ícone da GL Barbearia aparece junto com os outros apps, abre em tela cheia, s
 
 ---
 
-## 6. A versão online (para mostrar ao dono da barbearia)
+## 6. Os dois links para mandar (versão online)
 
-Existe uma cópia do app publicada na internet, para você mandar o link e a pessoa
-experimentar do celular dela, sem precisar do seu computador ligado:
+O app está publicado na internet, de graça, no GitHub Pages. Qualquer pessoa abre
+pelo celular, **sem instalar nada e sem fazer login** — e não depende do seu
+computador estar ligado.
 
-**https://claude.ai/code/artifact/51e6f21d-adec-4e4e-902e-e1860c154ecd**
+| Para quem | Link |
+|---|---|
+| **Cliente** (quem vai cortar o cabelo) | https://amorimalessandro04-oss.github.io/glbarbearia/ |
+| **Dono** (painel do Gustavo) | https://amorimalessandro04-oss.github.io/glbarbearia/dono/ |
 
-> A página nasce **privada**. Para outra pessoa conseguir abrir, use o menu de
-> compartilhar da própria página e libere o acesso por link.
+A senha do painel aparece na própria tela de entrada: `gl@2026`.
 
-Nessa versão dá para alternar entre **Cliente** e **Dono** numa faixa no alto da tela,
-e o aviso de "você é o próximo" aparece como um balão igual ao do celular.
-Os dados ficam guardados no aparelho de quem abre — cada pessoa testa à vontade,
-e o botão **Reiniciar** devolve tudo ao estado inicial.
+Os dois endereços dividem os mesmos dados dentro do aparelho: se a pessoa agendar
+pelo link do cliente e depois abrir o link do dono **no mesmo celular**, o horário
+está lá na fila. O aviso de "você é o próximo" aparece como um balão igual ao do
+celular quando o dono toca em **▶ Iniciar**.
 
-O que só existe no app de verdade (com servidor): notificação com o app fechado,
-agenda compartilhada entre o celular do dono e o dos clientes, e senha no painel.
+Cada pessoa que abre tem os próprios dados, guardados no aparelho dela. O rodapé
+tem o botão **Reiniciar a demonstração** para voltar tudo ao começo.
 
-Para gerar essa página de novo depois de mudar alguma coisa:
+**O que só o app com servidor faz:** notificação chegando com o app fechado e a
+agenda de verdade compartilhada entre o celular do dono e o dos clientes. Na versão
+online, cada aparelho tem a sua cópia.
+
+Depois de mexer em qualquer coisa do app, atualize o site com:
 
 ```
-node tools/gerar-demo.js
+node tools/gerar-site.js
+git add -A && git commit -m "atualiza o site" && git push
 ```
+
+O código também está no GitHub: https://github.com/amorimalessandro04-oss/glbarbearia
+(os dados da barbearia e as chaves de notificação **não** vão para lá).
 
 ---
 

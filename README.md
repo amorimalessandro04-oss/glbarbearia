@@ -1,7 +1,14 @@
 # GL Barbearia — PWA de agendamento
 
-App instalável (Android/iOS) com painel do cliente e painel do dono.
+App instalável (Android/iOS) com tela do cliente e painel do dono.
 Manual de uso: **[COMO USAR.md](COMO%20USAR.md)**.
+
+**No ar (versão de demonstração, sem servidor):**
+
+- Cliente — https://amorimalessandro04-oss.github.io/glbarbearia/
+- Painel do dono — https://amorimalessandro04-oss.github.io/glbarbearia/dono/
+
+**Com servidor (agenda compartilhada e notificação de verdade):**
 
 ```
 node server/server.js     →  http://localhost:3000
@@ -22,13 +29,20 @@ public/
   js/app.js      lógica do cliente
   js/admin.js    lógica do painel
   sw.js          cache offline + recebimento das notificações
+docs/
+  index.html     versão estática do cliente (GitHub Pages)
+  dono/          versão estática do painel
 tools/
   criar-icones.js   gera os ícones em PNG puro (sem dependências)
   aplicar-logo.js   troca os ícones pela logo real (usa sharp)
+  gerar-site.js     monta docs/ a partir do app: o servidor vira demo-api.js
+  demo-api.js       as mesmas rotas do servidor, rodando no navegador
   teste.js          teste de ponta a ponta da API
   telas.js          passeia pelo app num navegador e fotografa as telas
+  testar-site.js    testa docs/ (aceita uma URL para testar o site publicado)
 data/
   banco.json     todos os dados (backup automático em data/backups/)
+                 fora do repositório, junto com as chaves de notificação
 ```
 
 ## API
