@@ -1,0 +1,5 @@
+# O painel do dono também atende por /dono/ — um endereço mais fácil de mandar.
+# (na Cloudflare o arquivo admin.html é servido como /admin, sem a extensão)
+/dono     /admin   200
+/dono/    /admin   200
+/dono/*   /admin   200

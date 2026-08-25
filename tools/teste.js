@@ -1,6 +1,6 @@
 // Teste de ponta a ponta: agendar 3 clientes, entrar no admin, iniciar o
 // primeiro atendimento e conferir se o proximo da fila e avisado.
-const BASE = 'http://localhost:3000';
+const BASE = process.argv[2] || 'http://localhost:3000';
 
 const chamar = async (caminho, opcoes = {}) => {
   const r = await fetch(BASE + caminho, {

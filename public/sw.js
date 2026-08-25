@@ -3,7 +3,7 @@
 //  - deixa o app abrir offline (cache dos arquivos da interface)
 //  - recebe as notificacoes de "voce e o proximo"
 // ---------------------------------------------------------------------------
-const VERSAO = 'gl-v5';
+const VERSAO = 'gl-v6';
 const ESSENCIAIS = [
   '/',
   '/index.html',
@@ -44,6 +44,22 @@ self.addEventListener('fetch', (evento) => {
       new Response(JSON.stringify({ erro: 'Sem internet agora.' }), {
         status: 503, headers: { 'Content-Type': 'application/json' },
       })));
+    return;
+  }
+
+  // Abrir uma tela tenta a internet primeiro: assim, quando o app é atualizado,
+  // ninguém fica preso numa versão velha guardada no celular. O cache entra
+  // como salvação quando falta internet.
+  if (evento.request.mode === 'navigate') {
+    evento.respondWith(
+      fetch(evento.request)
+        .then((resposta) => {
+          const copia = resposta.clone();
+          caches.open(VERSAO).then((cache) => cache.put(evento.request, copia));
+          return resposta;
+        })
+        .catch(() => caches.match(evento.request).then((r) => r || caches.match('/index.html'))),
+    );
     return;
   }
 

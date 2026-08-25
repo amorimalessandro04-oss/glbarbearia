@@ -4,7 +4,7 @@ import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
 
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const BASE = 'http://localhost:3000';
+const BASE = process.argv[3] || 'http://localhost:3000';
 const PASTA = 'D:\\GLBarbearia\\_telas';
 const LARGURA = Number(process.argv[2]) || 390;
 
@@ -82,7 +82,7 @@ await new Promise((r) => setTimeout(r, 900));
 await foto('07-cliente-meus');
 
 console.log(`\n=== TELAS DO DONO (${LARGURA}px) ===`);
-await pagina.goto(BASE + '/admin.html', { waitUntil: 'networkidle2' });
+await pagina.goto(BASE + '/dono/', { waitUntil: 'networkidle2' });
 await foto('08-admin-entrada');
 
 await pagina.type('#campoSenha', 'gl@2026');

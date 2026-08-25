@@ -92,12 +92,41 @@ async function disparar(alvos, conteudo) {
   return { enviados, falhas };
 }
 
-/** Registra no historico o que foi avisado (o cliente ve isso mesmo sem push). */
-export function registrarAviso(agendamentoId, tipo, texto) {
+/**
+ * Guarda o aviso ligado ao aparelho do cliente. É por aqui que o "Chamar" do
+ * painel chega no celular certo mesmo quando o push não está ligado: o app do
+ * cliente pega os avisos dele a cada consulta.
+ */
+export function registrarAviso(agendamento, tipo, titulo, texto) {
   salvar((dados) => {
     dados.avisos.unshift({
-      id: novoId(), agendamentoId, tipo, texto, quando: new Date().toISOString(),
+      id: novoId(),
+      agendamentoId: agendamento.id,
+      dispositivo: agendamento.cliente?.dispositivo || '',
+      telefone: agendamento.cliente?.telefone || '',
+      tipo,
+      titulo,
+      texto,
+      quando: new Date().toISOString(),
+      visto: false,
     });
     dados.avisos = dados.avisos.slice(0, 500);
+  });
+}
+
+/** Avisos que um aparelho ainda não viu. */
+export function avisosPendentes(dispositivo, telefone) {
+  const dados = ler();
+  return dados.avisos
+    .filter((a) => !a.visto)
+    .filter((a) => (dispositivo && a.dispositivo === dispositivo) || (telefone && a.telefone === telefone))
+    .slice(0, 5)
+    .reverse()
+    .map(({ id, tipo, titulo, texto, quando }) => ({ id, tipo, titulo, texto, quando }));
+}
+
+export function marcarAvisosVistos(ids) {
+  salvar((dados) => {
+    for (const aviso of dados.avisos) if (ids.includes(aviso.id)) aviso.visto = true;
   });
 }

@@ -15,6 +15,7 @@ import {
 } from './agenda.js';
 import {
   iniciarPush, chavePublica, inscrever, desinscrever, avisar, avisarAdmin, registrarAviso,
+  avisosPendentes, marcarAvisosVistos,
 } from './push.js';
 
 const app = express();
@@ -192,7 +193,19 @@ app.get('/api/meus', (req, res) => {
     .slice(0, 40)
     .map((a) => publico(a, dados));
 
-  res.json({ agendamentos: lista, hoje: hojeISO(), agora: agoraHHMM() });
+  res.json({
+    agendamentos: lista,
+    avisos: avisosPendentes(dispositivo, telefone),
+    hoje: hojeISO(),
+    agora: agoraHHMM(),
+  });
+});
+
+/** O app do cliente confirma que já mostrou os avisos. */
+app.post('/api/avisos/visto', (req, res) => {
+  const ids = (Array.isArray(req.body?.ids) ? req.body.ids : []).slice(0, 20).map(String);
+  if (ids.length) marcarAvisosVistos(ids);
+  res.json({ ok: true });
 });
 
 app.get('/api/agendamento/:codigo', (req, res) => {
@@ -405,7 +418,7 @@ app.post('/api/admin/agendamentos/:id/iniciar', async (req, res) => {
       tag: 'sua-vez',
       vibrar: true,
     });
-    registrarAviso(proximos[0].id, 'proximo', texto);
+    registrarAviso(proximos[0], 'proximo', 'Você é o próximo! 💈', texto);
     salvar(() => { proximos[0].avisadoProximo = true; });
     enviados.push({ nome: proximos[0].cliente?.nome, hora: proximos[0].hora, push: r.enviados });
   }
@@ -418,7 +431,7 @@ app.post('/api/admin/agendamentos/:id/iniciar', async (req, res) => {
       url: '/?ver=meus',
       tag: 'quase-la',
     });
-    registrarAviso(proximos[1].id, 'quase', texto);
+    registrarAviso(proximos[1], 'quase', 'Sua vez está chegando', texto);
     enviados.push({ nome: proximos[1].cliente?.nome, hora: proximos[1].hora, push: r.enviados });
   }
 
@@ -456,7 +469,7 @@ app.post('/api/admin/agendamentos/:id/cancelar', async (req, res) => {
     ? `Seu horário de ${alvo.data.split('-').reverse().join('/')} às ${alvo.hora} foi cancelado. Motivo: ${alvo.motivoCancelamento}`
     : `Seu horário de ${alvo.data.split('-').reverse().join('/')} às ${alvo.hora} foi cancelado pela barbearia. Fale com a gente para remarcar.`;
   await avisar(alvo.cliente?.dispositivo, { titulo: 'Horário cancelado', corpo: texto, url: '/?ver=meus', tag: 'cancelado' });
-  registrarAviso(alvo.id, 'cancelado', texto);
+  registrarAviso(alvo, 'cancelado', 'Horário cancelado', texto);
 
   res.json({ ok: true });
 });
@@ -471,7 +484,7 @@ app.post('/api/admin/agendamentos/:id/avisar', async (req, res) => {
   const r = await avisar(alvo.cliente?.dispositivo, {
     titulo: 'GL Barbearia te chamou 💈', corpo: texto, url: '/?ver=meus', tag: 'chamada', vibrar: true,
   });
-  registrarAviso(alvo.id, 'chamada', texto);
+  registrarAviso(alvo, 'chamada', `${config.nome} te chamou 💈`, texto);
   res.json({ ok: true, ...r });
 });
 

@@ -23,7 +23,8 @@ const estado = {
   inicioTira: null,
   hoje: null,
   meus: [],
-  posicoes: new Map(),   // guarda a posicao anterior de cada agendamento
+  posicoes: new Map(),        // guarda a posicao anterior de cada agendamento
+  avisosMostrados: new Set(), // para nao repetir o mesmo aviso na tela
 };
 
 // ============================== inicializacao ==============================
@@ -387,10 +388,32 @@ async function carregarMeus() {
   try {
     const resposta = await api(`/api/meus?dispositivo=${encodeURIComponent(dispositivo())}`);
     estado.meus = resposta.agendamentos;
+    await mostrarAvisos(resposta.avisos);
     conferirVez(resposta.agendamentos);
     desenharMeus(resposta);
   } catch {
     /* sem internet: mantem o que ja esta na tela */
+  }
+}
+
+/**
+ * Avisos que a barbearia mandou para ESTE cliente (o botão "Chamar" do painel
+ * e o "você é o próximo"). Eles vêm pelo servidor, então aparecem no aparelho
+ * do cliente — nunca na tela de quem apertou o botão.
+ */
+async function mostrarAvisos(avisos) {
+  if (!Array.isArray(avisos) || !avisos.length) return;
+
+  for (const aviso of avisos) {
+    if (estado.avisosMostrados.has(aviso.id)) continue;
+    estado.avisosMostrados.add(aviso.id);
+    avisoLocal(aviso.titulo, aviso.texto);
+  }
+
+  try {
+    await api('/api/avisos/visto', { method: 'POST', corpo: { ids: avisos.map((a) => a.id) } });
+  } catch {
+    /* se falhar, o aviso volta na próxima verificação — melhor repetir que sumir */
   }
 }
 

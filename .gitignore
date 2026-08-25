@@ -9,3 +9,6 @@ data/vapid.json
 
 # capturas de tela usadas durante o desenvolvimento
 _telas/
+
+# estado local do wrangler (banco de teste da nuvem)
+.wrangler/

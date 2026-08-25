@@ -1,0 +1,15 @@
+# Configuração da hospedagem na Cloudflare (grátis, sem cartão).
+#   Publicar:  node tools/publicar-nuvem.js   (ou o atalho "Publicar na nuvem.bat")
+#
+# O app inteiro fica em public/ e a API em functions/ — mesmo endereço, sem CORS.
+name = "glbarbearia"
+compatibility_date = "2025-11-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "public"
+
+# Banco compartilhado: é ele que faz o agendamento de um cliente aparecer
+# no painel do dono, em qualquer aparelho.
+[[d1_databases]]
+binding = "DB"
+database_name = "glbarbearia"
+database_id = "PREENCHER_NO_PRIMEIRO_DEPLOY"
