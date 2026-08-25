@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GL Barbearia — painel do dono</title>
+<meta name="theme-color" content="#0b0b0d">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GL Painel">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+
+<!-- ============================== LOGIN ============================== -->
+<div class="entrada" id="telaEntrada">
+  <div class="caixa">
+    <img class="logo-entrada" src="/img/logo.jpg" alt="GL Barbearia"
+         onerror="this.src='/img/icone-192.png'">
+    <h1 style="margin-bottom:6px">Painel do dono</h1>
+    <p style="color:var(--texto-fraco);margin:0 0 22px" data-nome-barbearia>GL Barbearia</p>
+    <div class="campo">
+      <label>Senha</label>
+      <input type="password" id="campoSenha" placeholder="••••••" autocomplete="current-password">
+    </div>
+    <button class="btn ouro largo" id="btnEntrar">Entrar</button>
+    <p style="color:var(--texto-fraco);font-size:.78rem;margin-top:18px">
+      Só o dono da barbearia entra aqui. Os clientes usam a
+      <a href="/">tela de agendamento</a>.
+    </p>
+  </div>
+</div>
+
+<!-- ============================== PAINEL ============================= -->
+<div id="telaPainel" class="escondido">
+
+  <header class="topo compacto">
+    <img class="banner-logo" src="/img/logo.jpg" alt="GL Barbearia"
+         onerror="this.src='/img/icone-192.png';this.classList.add('quadrada')">
+    <div class="direita">
+      <button class="btn pequeno" id="btnSinoAdmin" title="Notificações">🔔</button>
+      <button class="btn pequeno" id="btnSair">Sair</button>
+    </div>
+  </header>
+  <div class="faixa-poste"></div>
+  <div class="recado-topo"><b>Painel do dono</b> · <span id="subTopo">—</span></div>
+
+  <main class="conteudo" style="padding-bottom:110px">
+
+    <!-- ------------------------------ HOJE ------------------------------ -->
+    <div id="pgHoje">
+      <section class="secao">
+        <h2>Resumo de hoje</h2>
+        <div class="numeros" id="numeros"></div>
+      </section>
+
+      <section class="secao">
+        <h2>Fila de hoje</h2>
+        <div class="aviso" style="margin-bottom:12px">
+          Ao tocar em <b>Iniciar</b>, o próximo cliente da fila recebe a notificação de que a vez dele chegou.
+        </div>
+        <div id="filaHoje"><div class="vazio"><span class="carregando"></span></div></div>
+      </section>
+    </div>
+
+    <!-- ----------------------------- AGENDA ----------------------------- -->
+    <div id="pgAgenda" class="escondido">
+      <section class="secao">
+        <h2>Agenda por dia</h2>
+        <div class="linha-flex" style="margin-bottom:12px">
+          <button class="btn pequeno" id="diaAntes">‹</button>
+          <input type="date" id="campoDataAgenda" class="espaco"
+                 style="background:var(--carvao-claro);border:1.5px solid var(--linha);border-radius:10px;padding:10px">
+          <button class="btn pequeno" id="diaDepois">›</button>
+        </div>
+        <button class="btn largo ouro" id="btnEncaixe" style="margin-bottom:14px">+ Encaixar cliente</button>
+        <div id="listaAgenda"></div>
+      </section>
+    </div>
+
+    <!-- ---------------------------- SERVIÇOS ---------------------------- -->
+    <div id="pgServicos" class="escondido">
+      <section class="secao">
+        <h2>Serviços e preços</h2>
+        <div class="aviso" style="margin-bottom:12px">
+          Cada serviço é avulso. O cliente marca os que quiser e o app soma sozinho.
+        </div>
+        <button class="btn largo ouro" id="btnNovoServico" style="margin-bottom:14px">+ Novo serviço</button>
+        <div id="listaServicosAdmin"></div>
+      </section>
+    </div>
+
+    <!-- ---------------------------- HORÁRIOS ---------------------------- -->
+    <div id="pgHorarios" class="escondido">
+      <section class="secao">
+        <h2>Horários de atendimento</h2>
+        <div class="aviso" style="margin-bottom:12px">
+          Toque num horário para desligá-lo. Use <b>+ Adicionar</b> para criar um novo.
+        </div>
+        <div class="campo">
+          <label>Dia da semana</label>
+          <select id="selDiaSemana">
+            <option value="1">Segunda-feira</option>
+            <option value="2">Terça-feira</option>
+            <option value="3">Quarta-feira</option>
+            <option value="4">Quinta-feira</option>
+            <option value="5">Sexta-feira</option>
+            <option value="6">Sábado</option>
+            <option value="0">Domingo</option>
+          </select>
+        </div>
+        <div class="grade-horarios" id="gradeAdmin" style="margin:12px 0"></div>
+        <div class="linha-flex" style="gap:8px">
+          <button class="btn espaco" id="btnAddHorario">+ Adicionar horário</button>
+          <button class="btn" id="btnCopiarDia">Copiar p/ outros dias</button>
+        </div>
+        <button class="btn ouro largo" id="btnSalvarHorarios" style="margin-top:10px">Salvar horários do dia</button>
+      </section>
+
+      <section class="secao">
+        <h2>Dias fechados</h2>
+        <div class="linha-flex" style="gap:8px;margin-bottom:12px">
+          <input type="date" id="campoBloqueio" class="espaco"
+                 style="background:var(--carvao-claro);border:1.5px solid var(--linha);border-radius:10px;padding:10px">
+          <button class="btn" id="btnBloquear">Fechar dia</button>
+        </div>
+        <div id="listaBloqueios"></div>
+      </section>
+    </div>
+
+    <!-- ----------------------------- AJUSTES ---------------------------- -->
+    <div id="pgAjustes" class="escondido">
+      <section class="secao">
+        <h2>Dados da barbearia</h2>
+        <div class="cartao">
+          <div class="campo"><label>Nome da barbearia</label><input id="cfgNome"></div>
+          <div class="campo"><label>Nome do barbeiro</label><input id="cfgBarbeiro"></div>
+          <div class="campo"><label>Frase do topo</label><input id="cfgRecado"></div>
+          <div class="dupla">
+            <div class="campo"><label>WhatsApp</label><input id="cfgWhatsapp" inputmode="numeric"></div>
+            <div class="campo"><label>Instagram</label><input id="cfgInstagram" placeholder="@glbarbearia"></div>
+          </div>
+          <div class="campo"><label>Endereço</label><input id="cfgEndereco"></div>
+          <div class="dupla">
+            <div class="campo"><label>Antecedência mínima (min)</label><input id="cfgAntecedencia" type="number" min="0"></div>
+            <div class="campo"><label>Agendar até (dias)</label><input id="cfgDias" type="number" min="1" max="180"></div>
+          </div>
+          <button class="btn ouro largo" id="btnSalvarConfig">Salvar dados</button>
+        </div>
+      </section>
+
+      <section class="secao">
+        <h2>Profissionais</h2>
+        <button class="btn largo" id="btnNovoProfissional" style="margin-bottom:12px">+ Novo profissional</button>
+        <div id="listaProfissionais"></div>
+      </section>
+
+      <section class="secao">
+        <h2>Faturamento do mês</h2>
+        <div class="cartao" id="relatorio"><span class="carregando"></span></div>
+      </section>
+
+      <section class="secao">
+        <h2>Trocar a senha</h2>
+        <div class="cartao">
+          <div class="campo"><label>Senha atual</label><input type="password" id="senhaAtual"></div>
+          <div class="campo"><label>Nova senha</label><input type="password" id="senhaNova"></div>
+          <button class="btn largo" id="btnTrocarSenha">Trocar senha</button>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <nav class="menu-baixo">
+    <button data-pagina="Hoje" class="ativo"><span>💈</span>Hoje</button>
+    <button data-pagina="Agenda"><span>📅</span>Agenda</button>
+    <button data-pagina="Servicos"><span>✂️</span>Serviços</button>
+    <button data-pagina="Horarios"><span>🕘</span>Horários</button>
+    <button data-pagina="Ajustes"><span>⚙️</span>Ajustes</button>
+  </nav>
+</div>
+
+<!-- ============================== MODAIS ============================= -->
+<div class="fundo-modal" id="modalServico">
+  <div class="modal">
+    <h3 id="tituloServico">Novo serviço</h3>
+    <div class="campo"><label>Nome</label><input id="servNome" placeholder="Ex.: Corte"></div>
+    <div class="dupla">
+      <div class="campo"><label>Preço (R$)</label><input id="servPreco" type="number" step="0.5" min="0" inputmode="decimal"></div>
+      <div class="campo"><label>Duração (min)</label><input id="servDuracao" type="number" step="5" min="5" inputmode="numeric"></div>
+    </div>
+    <div class="campo"><label>Descrição curta</label><input id="servDescricao" maxlength="140"></div>
+    <div class="campo linha-flex" style="gap:8px">
+      <input type="checkbox" id="servAtivo" style="width:20px;height:20px" checked>
+      <label for="servAtivo" style="margin:0">Aparece para o cliente</label>
+    </div>
+    <div class="linha-flex" style="gap:8px;margin-top:14px">
+      <button class="btn" id="btnFechaServico">Cancelar</button>
+      <button class="btn ouro espaco" id="btnSalvarServico">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="fundo-modal" id="modalEncaixe">
+  <div class="modal">
+    <h3>Encaixar cliente</h3>
+    <div class="campo"><label>Nome</label><input id="encNome" placeholder="Nome do cliente"></div>
+    <div class="campo"><label>Telefone (opcional)</label><input id="encTelefone" inputmode="numeric"></div>
+    <div class="dupla">
+      <div class="campo"><label>Data</label><input type="date" id="encData"></div>
+      <div class="campo"><label>Hora</label><input type="time" id="encHora" step="300"></div>
+    </div>
+    <div class="campo">
+      <label>Serviços</label>
+      <div class="lista-servicos" id="encServicos"></div>
+    </div>
+    <div class="linha-flex" style="margin:10px 0 0">
+      <b>Total</b><span class="espaco"></span>
+      <b style="color:var(--dourado);font-size:1.25rem" id="encTotal">R$ 0,00</b>
+    </div>
+    <div class="linha-flex" style="gap:8px;margin-top:14px">
+      <button class="btn" id="btnFechaEncaixe">Cancelar</button>
+      <button class="btn ouro espaco" id="btnSalvarEncaixe">Encaixar</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/js/admin.js"></script>
+</body>
+</html>

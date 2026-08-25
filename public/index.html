@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+<title>GL Barbearia — agendamento</title>
+<meta name="description" content="Agende seu corte na GL Barbearia. Escolha os serviços, veja o total na hora e acompanhe a fila.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GL Barbearia">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+
+<header class="topo">
+  <img class="banner-logo" src="/img/logo.jpg" alt="GL Barbearia"
+       onerror="this.src='/img/icone-192.png';this.classList.add('quadrada')">
+  <div class="direita">
+    <button class="btn pequeno" id="btnSino" title="Ligar as notificações">🔔</button>
+  </div>
+</header>
+<div class="faixa-poste"></div>
+<div class="recado-topo" data-recado>Cortes na régua, do clássico ao moderno.</div>
+
+<main class="conteudo">
+
+  <div class="abas">
+    <button id="abaAgendar" class="ativo">Agendar</button>
+    <button id="abaMeus">Meus horários</button>
+  </div>
+
+  <!-- ============================ AGENDAR ============================ -->
+  <div id="telaAgendar">
+
+    <div class="passos" id="passos">
+      <div class="feito"></div><div></div><div></div>
+    </div>
+
+    <!-- 1. serviços -->
+    <section class="secao">
+      <h2>1 · Escolha os serviços</h2>
+      <div class="aviso" style="margin-bottom:10px">
+        Marque tudo o que você quer fazer. O app soma o valor automaticamente.
+      </div>
+      <div class="lista-servicos" id="listaServicos">
+        <div class="vazio"><span class="carregando"></span></div>
+      </div>
+    </section>
+
+    <!-- 2. profissional + data -->
+    <section class="secao escondido" id="secaoQuando">
+      <h2>2 · Escolha o dia</h2>
+
+      <div id="caixaProfissionais" class="escondido" style="margin-bottom:14px">
+        <div class="campo">
+          <label>Profissional</label>
+          <select id="selProfissional"></select>
+        </div>
+      </div>
+
+      <div class="linha-flex" style="margin-bottom:6px">
+        <button class="btn pequeno" id="semanaAntes">‹</button>
+        <div class="espaco" style="text-align:center;font-weight:700" id="rotuloMes">—</div>
+        <button class="btn pequeno" id="semanaDepois">›</button>
+      </div>
+      <div class="tira-datas" id="tiraDatas"></div>
+    </section>
+
+    <!-- 3. horário -->
+    <section class="secao escondido" id="secaoHorario">
+      <h2>3 · Escolha o horário</h2>
+      <div class="grade-horarios" id="gradeHorarios"></div>
+      <div class="vazio escondido" id="semHorario">Nenhum horário disponível nesse dia.</div>
+    </section>
+
+    <section class="secao escondido" id="secaoResumo">
+      <h2>Resumo</h2>
+      <div class="cartao" id="resumo"></div>
+    </section>
+  </div>
+
+  <!-- =========================== MEUS HORÁRIOS ======================== -->
+  <div id="telaMeus" class="escondido">
+    <div id="listaMeus"><div class="vazio"><span class="carregando"></span></div></div>
+
+    <section class="secao" style="margin-top:22px">
+      <h2>Achar pelo código</h2>
+      <div class="cartao">
+        <div class="campo">
+          <label>Digite o código do agendamento (ex.: A7K2QP)</label>
+          <input id="campoCodigo" maxlength="6" placeholder="ABC123" style="text-transform:uppercase">
+        </div>
+        <button class="btn largo" id="btnBuscarCodigo">Buscar</button>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<!-- ============================ BARRA DO TOTAL ======================== -->
+<div class="barra-total escondido" id="barraTotal">
+  <div class="interno">
+    <div class="valores">
+      <small id="resumoServicos">Nenhum serviço</small>
+      <b id="valorTotal">R$ 0,00</b>
+    </div>
+    <button class="btn ouro" id="btnPrincipal" disabled>Continuar</button>
+  </div>
+</div>
+
+<!-- ============================== MODAIS ============================= -->
+<div class="fundo-modal" id="modalDados">
+  <div class="modal">
+    <h3>Confirmar agendamento</h3>
+    <div id="confirmaResumo" class="cartao" style="margin-bottom:14px"></div>
+    <div class="campo">
+      <label>Seu nome</label>
+      <input id="campoNome" placeholder="Como o barbeiro te chama" maxlength="60" autocomplete="name">
+    </div>
+    <div class="campo">
+      <label>WhatsApp com DDD</label>
+      <input id="campoTelefone" placeholder="(75) 99999-9999" inputmode="numeric" autocomplete="tel">
+    </div>
+    <div class="campo">
+      <label>Observação (opcional)</label>
+      <input id="campoObs" placeholder="Ex.: máquina 2 nas laterais" maxlength="200">
+    </div>
+    <div class="linha-flex" style="gap:8px;margin-top:16px">
+      <button class="btn" id="btnFechaDados" style="flex:0 0 auto">Voltar</button>
+      <button class="btn ouro espaco" id="btnConfirmar">Confirmar horário</button>
+    </div>
+  </div>
+</div>
+
+<div class="fundo-modal" id="modalSucesso">
+  <div class="modal">
+    <div class="sucesso">
+      <div class="selo">✂️</div>
+      <h3>Horário confirmado!</h3>
+      <p style="color:var(--texto-fraco);margin:8px 0 0" id="sucessoTexto"></p>
+      <div class="codigo" id="sucessoCodigo">------</div>
+      <p style="color:var(--texto-fraco);font-size:.86rem;margin:0 0 18px">
+        Guarde esse código. Vamos te avisar quando a sua vez estiver chegando.
+      </p>
+      <button class="btn ouro largo" id="btnLigarAvisos">🔔 Quero ser avisado da minha vez</button>
+      <button class="btn largo" id="btnFechaSucesso" style="margin-top:8px">Ver meus horários</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "gl-barbearia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PWA de agendamento da GL Barbearia - painel do cliente e painel do dono",
+  "type": "module",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "chaves": "node server/gerar-chaves.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "web-push": "^3.6.7"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.8.0",
+    "sharp": "^0.35.3"
+  }
+}

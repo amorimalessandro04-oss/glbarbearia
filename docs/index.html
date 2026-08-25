@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GL Barbearia</title>
+<meta name="description" content="Agende seu corte na GL Barbearia: marque os serviços, veja o total e acompanhe a fila.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GL Barbearia">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+/* =========================================================================
+   GL Barbearia - estilo geral (cliente e admin)
+   ========================================================================= */
+:root {
+  --preto: #0b0b0d;
+  --carvao: #141418;
+  --carvao-claro: #1c1c22;
+  --linha: #2a2a33;
+  --texto: #f2f2f5;
+  --texto-fraco: #9a9aa8;
+  --dourado: #d4af37;
+  --dourado-claro: #f0d060;
+  --vermelho: #d62839;
+  --azul: #1e5ac8;
+  --verde: #2fbf71;
+  --laranja: #f0932b;
+  --fundo-logo: #dad9d5;
+  --raio: 14px;
+  --sombra: 0 8px 24px rgba(0, 0, 0, .45);
+  --topo-seguro: env(safe-area-inset-top, 0px);
+  --base-segura: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--preto);
+  color: var(--texto);
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-size: 16px;
+  overscroll-behavior-y: contain;
+  max-width: 100%;
+  overflow-x: hidden; /* nada empurra a tela de lado no celular */
+}
+
+body {
+  min-height: 100vh;
+  padding-top: var(--topo-seguro);
+  padding-bottom: var(--base-segura);
+}
+
+h1, h2, h3 { margin: 0; font-weight: 800; letter-spacing: .3px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--dourado); text-decoration: none; }
+
+/* ------------------------------- cabecalho ------------------------------- */
+/* A logo já traz o nome da barbearia, então ela ocupa o topo inteiro -
+   nada de texto repetindo o que a arte diz. O fundo do cabeçalho é o mesmo
+   cinza da arte, para a faixa parecer contínua de ponta a ponta. */
+.topo {
+  position: relative;
+  display: block;
+  padding: 0;
+  padding-top: var(--topo-seguro);
+  background: var(--fundo-logo);
+}
+
+/* Altura explícita em vez de aspect-ratio + max-height: os dois juntos
+   fazem o navegador calcular uma caixa e depois cortá-la, e a arte aparecia
+   pela metade. Com a altura fixa, o `contain` encaixa a logo inteira. */
+.topo img.banner-logo {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: min(68vw, 240px);
+  margin: 0 auto;
+  object-fit: contain;
+  background: var(--fundo-logo);
+}
+.topo img.banner-logo.quadrada { height: min(30vw, 110px); background: #000; }
+
+/* no painel do dono a logo é menor: ali o que importa é a agenda */
+.topo.compacto img.banner-logo { height: min(32vw, 116px); }
+
+.topo .direita {
+  position: absolute;
+  top: calc(10px + var(--topo-seguro));
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topo .direita .btn {
+  background: rgba(11, 11, 13, .78);
+  border-color: rgba(255, 255, 255, .18);
+  color: var(--texto);
+  backdrop-filter: blur(4px);
+}
+
+/* linha fina logo abaixo da faixa listrada */
+.recado-topo {
+  text-align: center;
+  font-size: .8rem;
+  color: var(--texto-fraco);
+  padding: 9px 16px;
+  background: var(--carvao);
+  border-bottom: 1px solid var(--linha);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* faixa do poste de barbeiro */
+.faixa-poste {
+  height: 5px;
+  background: repeating-linear-gradient(115deg,
+      var(--vermelho) 0 12px, #fff 12px 24px, var(--azul) 24px 36px, #fff 36px 48px);
+}
+
+/* -------------------------------- estrutura ------------------------------ */
+.conteudo { max-width: 720px; margin: 0 auto; padding: 16px 16px 140px; }
+.secao { margin-bottom: 22px; }
+.secao > h2 {
+  font-size: .82rem;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: var(--dourado);
+  margin-bottom: 10px;
+}
+
+.cartao {
+  background: var(--carvao);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  padding: 14px;
+}
+
+.linha-flex { display: flex; align-items: center; gap: 10px; }
+.espaco { flex: 1; }
+.aviso {
+  background: rgba(212, 175, 55, .1);
+  border: 1px solid rgba(212, 175, 55, .35);
+  color: var(--dourado-claro);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: .86rem;
+  line-height: 1.45;
+}
+.vazio { text-align: center; color: var(--texto-fraco); padding: 34px 16px; font-size: .92rem; }
+
+/* -------------------------------- servicos ------------------------------- */
+.lista-servicos { display: grid; gap: 10px; }
+
+.servico {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--carvao);
+  border: 1.5px solid var(--linha);
+  border-radius: var(--raio);
+  padding: 13px 14px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, transform .08s;
+  user-select: none;
+}
+.servico:active { transform: scale(.99); }
+.servico.marcado { border-color: var(--dourado); background: linear-gradient(180deg, #1d1a12 0%, #16161a 100%); }
+
+.caixinha {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #4a4a58;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  color: var(--preto);
+  font-weight: 900;
+  background: transparent;
+  transition: all .15s;
+}
+.servico.marcado .caixinha { background: var(--dourado); border-color: var(--dourado); }
+.caixinha::after { content: '✓'; opacity: 0; }
+.servico.marcado .caixinha::after { opacity: 1; }
+
+.servico .info { min-width: 0; flex: 1; }
+.servico .info b { display: block; font-size: 1rem; font-weight: 700; }
+.servico .info small { color: var(--texto-fraco); font-size: .78rem; display: block; margin-top: 2px; }
+.servico .preco { text-align: right; font-weight: 800; color: var(--dourado); white-space: nowrap; }
+.servico .preco small { display: block; color: var(--texto-fraco); font-weight: 500; font-size: .72rem; }
+
+/* --------------------------------- datas --------------------------------- */
+.tira-datas {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+  scrollbar-width: none;
+}
+.tira-datas::-webkit-scrollbar { display: none; }
+
+.dia {
+  flex: 0 0 62px;
+  background: var(--carvao);
+  border: 1.5px solid var(--linha);
+  border-radius: 12px;
+  padding: 9px 4px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .15s;
+}
+.dia small { display: block; font-size: .66rem; text-transform: uppercase; color: var(--texto-fraco); letter-spacing: .5px; }
+.dia b { display: block; font-size: 1.25rem; line-height: 1.3; }
+.dia .mes { font-size: .62rem; color: var(--texto-fraco); }
+.dia.ativo { background: var(--dourado); border-color: var(--dourado); color: var(--preto); }
+.dia.ativo small, .dia.ativo .mes { color: rgba(0, 0, 0, .7); }
+.dia.fechado { opacity: .3; }
+
+/* -------------------------------- horarios ------------------------------- */
+.grade-horarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+
+.hora {
+  background: var(--carvao);
+  border: 1.5px solid var(--linha);
+  border-radius: 10px;
+  padding: 12px 4px;
+  text-align: center;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .15s;
+}
+.hora.ativo { background: var(--dourado); border-color: var(--dourado); color: var(--preto); }
+.hora.ocupado { opacity: .28; cursor: not-allowed; text-decoration: line-through; }
+
+/* --------------------------------- botoes -------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 12px;
+  padding: 13px 18px;
+  font-weight: 800;
+  cursor: pointer;
+  background: var(--carvao-claro);
+  color: var(--texto);
+  border: 1.5px solid var(--linha);
+  transition: filter .15s, transform .08s;
+}
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.ouro { background: linear-gradient(180deg, var(--dourado-claro), var(--dourado)); color: #1a1509; border-color: var(--dourado); }
+.btn.verde { background: var(--verde); color: #06210f; border-color: var(--verde); }
+.btn.vermelho { background: transparent; color: var(--vermelho); border-color: rgba(214, 40, 57, .5); }
+.btn.azul { background: var(--azul); color: #fff; border-color: var(--azul); }
+.btn.largo { width: 100%; }
+.btn.pequeno { padding: 8px 12px; font-size: .82rem; border-radius: 9px; }
+
+/* ------------------------------ barra do total --------------------------- */
+.barra-total {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background: linear-gradient(180deg, rgba(14, 14, 17, .96), #0b0b0d);
+  border-top: 1px solid var(--linha);
+  padding: 12px 16px calc(12px + var(--base-segura));
+  backdrop-filter: blur(8px);
+}
+.barra-total .interno { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+.barra-total .valores { line-height: 1.25; min-width: 0; flex: 1 1 auto; }
+.barra-total .valores small {
+  display: block;
+  color: var(--texto-fraco);
+  font-size: .74rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.barra-total .valores b { font-size: 1.45rem; color: var(--dourado); }
+.barra-total .btn {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 230px;
+  margin-left: auto;
+  padding: 13px 14px;
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  .barra-total .btn { font-size: .9rem; padding: 12px; }
+  .barra-total .valores b { font-size: 1.3rem; }
+}
+
+/* --------------------------------- campos -------------------------------- */
+.campo { margin-bottom: 12px; }
+.campo label { display: block; font-size: .78rem; color: var(--texto-fraco); margin-bottom: 5px; font-weight: 600; }
+.campo input, .campo select, .campo textarea {
+  width: 100%;
+  background: var(--carvao-claro);
+  border: 1.5px solid var(--linha);
+  border-radius: 10px;
+  padding: 12px;
+  outline: none;
+  transition: border-color .15s;
+}
+.campo input:focus, .campo select:focus, .campo textarea:focus { border-color: var(--dourado); }
+.campo textarea { resize: vertical; min-height: 70px; }
+.dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* -------------------------------- etiquetas ------------------------------ */
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.etiqueta.agendado { background: rgba(30, 90, 200, .2); color: #7aa6ff; }
+.etiqueta.em_atendimento { background: rgba(240, 147, 43, .2); color: var(--laranja); }
+.etiqueta.concluido { background: rgba(47, 191, 113, .18); color: var(--verde); }
+.etiqueta.cancelado { background: rgba(214, 40, 57, .18); color: #ff7b86; }
+.etiqueta.faltou { background: rgba(154, 154, 168, .18); color: var(--texto-fraco); }
+.etiqueta.proximo { background: var(--dourado); color: #1a1509; }
+
+/* ------------------------------ agendamentos ----------------------------- */
+.agendamento {
+  background: var(--carvao);
+  border: 1.5px solid var(--linha);
+  border-left: 4px solid var(--linha);
+  border-radius: var(--raio);
+  padding: 13px 14px;
+  margin-bottom: 10px;
+}
+.agendamento.destaque { border-left-color: var(--dourado); box-shadow: 0 0 0 1px rgba(212, 175, 55, .25); }
+.agendamento.atendendo { border-left-color: var(--laranja); background: linear-gradient(180deg, #1e1a12, #16161a); }
+.agendamento .cabeca { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.agendamento .horario { font-size: 1.35rem; font-weight: 900; color: var(--dourado); line-height: 1; }
+.agendamento .nome { font-weight: 700; }
+.agendamento .detalhe { font-size: .82rem; color: var(--texto-fraco); line-height: 1.5; }
+.agendamento .acoes { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+
+/* --------------------------------- abas ---------------------------------- */
+.abas { display: flex; gap: 6px; background: var(--carvao); padding: 5px; border-radius: 12px; margin-bottom: 18px; }
+.abas button {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 10px 6px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: .88rem;
+  color: var(--texto-fraco);
+  cursor: pointer;
+}
+.abas button.ativo { background: var(--dourado); color: var(--preto); }
+
+/* menu inferior do admin */
+.menu-baixo {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 50;
+  display: flex;
+  background: #101014;
+  border-top: 1px solid var(--linha);
+  padding-bottom: var(--base-segura);
+}
+.menu-baixo button {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--texto-fraco);
+  padding: 9px 2px 11px;
+  font-size: .66rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+}
+.menu-baixo button span { font-size: 1.25rem; line-height: 1; }
+.menu-baixo button.ativo { color: var(--dourado); }
+
+/* --------------------------------- numeros ------------------------------- */
+.numeros { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.numero { background: var(--carvao); border: 1px solid var(--linha); border-radius: 12px; padding: 12px; }
+.numero small { display: block; font-size: .72rem; color: var(--texto-fraco); text-transform: uppercase; letter-spacing: .6px; }
+.numero b { font-size: 1.5rem; color: var(--dourado); }
+
+/* --------------------------------- modal --------------------------------- */
+.fundo-modal {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(0, 0, 0, .72);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  backdrop-filter: blur(3px);
+}
+.fundo-modal.aberto { display: flex; }
+.modal {
+  background: var(--carvao);
+  border: 1px solid var(--linha);
+  border-radius: 18px 18px 0 0;
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 18px 16px calc(20px + var(--base-segura));
+  animation: subir .22s ease;
+}
+@keyframes subir { from { transform: translateY(30px); opacity: .4; } to { transform: none; opacity: 1; } }
+.modal h3 { margin-bottom: 14px; font-size: 1.1rem; }
+@media (min-width: 600px) {
+  .fundo-modal { align-items: center; }
+  .modal { border-radius: 18px; }
+}
+
+/* --------------------------------- toast --------------------------------- */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + var(--base-segura));
+  transform: translateX(-50%) translateY(20px);
+  z-index: 120;
+  background: #22222a;
+  border: 1px solid var(--linha);
+  border-left: 4px solid var(--dourado);
+  color: var(--texto);
+  padding: 12px 16px;
+  border-radius: 10px;
+  box-shadow: var(--sombra);
+  max-width: min(92vw, 420px);
+  font-size: .9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+}
+#toast.mostra { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast.erro { border-left-color: var(--vermelho); }
+#toast.ok { border-left-color: var(--verde); }
+
+/* ------------------------------ tela de sucesso -------------------------- */
+.sucesso { text-align: center; padding: 26px 16px; }
+.sucesso .selo {
+  width: 84px; height: 84px; margin: 0 auto 16px;
+  border-radius: 50%;
+  background: rgba(47, 191, 113, .15);
+  border: 2px solid var(--verde);
+  display: grid; place-items: center;
+  font-size: 40px;
+}
+.codigo {
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: 6px;
+  color: var(--dourado);
+  background: var(--carvao);
+  border: 1.5px dashed var(--dourado);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 16px 0;
+}
+
+/* ------------------------------ tela de entrada -------------------------- */
+.entrada {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.entrada .caixa { width: 100%; max-width: 360px; text-align: center; }
+.entrada img.logo-entrada {
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  border-radius: 14px;
+  background: #dad9d5;
+  padding: 8px 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .5);
+}
+
+.escondido { display: none !important; }
+
+/* -------------------------- barra de progresso --------------------------- */
+.passos { display: flex; gap: 6px; margin-bottom: 18px; }
+.passos div { flex: 1; height: 4px; border-radius: 3px; background: var(--linha); transition: background .25s; }
+.passos div.feito { background: var(--dourado); }
+
+.carregando {
+  display: inline-block;
+  width: 18px; height: 18px;
+  border: 2.5px solid rgba(255, 255, 255, .25);
+  border-top-color: var(--dourado);
+  border-radius: 50%;
+  animation: girar .7s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+
+/* ---- o aviso que o cliente veria no celular ---- */
+#balaoNotificacao {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-140%);
+  z-index: 200;
+  width: min(94vw, 440px);
+  transition: transform .35s cubic-bezier(.2, .9, .3, 1.2);
+  pointer-events: none;
+}
+#balaoNotificacao.mostra { transform: translateX(-50%) translateY(0); pointer-events: auto; }
+#balaoNotificacao .balao {
+  display: flex;
+  gap: 11px;
+  background: #1e1e24;
+  border: 1px solid #33333d;
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .6);
+  cursor: pointer;
+}
+#balaoNotificacao img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; background: var(--fundo-logo); flex: 0 0 40px; }
+#balaoNotificacao .texto { min-width: 0; }
+#balaoNotificacao b { display: block; font-size: .92rem; }
+#balaoNotificacao p { margin: 3px 0 4px; font-size: .84rem; color: #c9c9d4; line-height: 1.4; }
+#balaoNotificacao small { color: var(--texto-fraco); font-size: .7rem; }
+
+/* ---- rodapé da versão de demonstração ---- */
+.rodape-demo {
+  border-top: 1px solid var(--linha);
+  background: #101014;
+  padding: 16px 16px calc(20px + var(--base-segura));
+  text-align: center;
+  font-size: .78rem;
+  color: var(--texto-fraco);
+  line-height: 1.6;
+}
+.rodape-demo .acoes { display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.rodape-demo a, .rodape-demo button {
+  border: 1px solid var(--linha);
+  background: none;
+  color: var(--texto-fraco);
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-size: .78rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.senha-demo {
+  margin-top: 14px;
+  font-size: .78rem;
+  color: var(--dourado);
+  background: rgba(212, 175, 55, .1);
+  border: 1px solid rgba(212, 175, 55, .3);
+  border-radius: 9px;
+  padding: 9px 12px;
+}
+
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <img class="banner-logo" src="img/logo.jpg" alt="GL Barbearia"
+       onerror="this.src='/img/icone-192.png';this.classList.add('quadrada')">
+  <div class="direita">
+    <button class="btn pequeno" id="btnSino" title="Ligar as notificações">🔔</button>
+  </div>
+</header>
+<div class="faixa-poste"></div>
+<div class="recado-topo" data-recado>Cortes na régua, do clássico ao moderno.</div>
+
+<main class="conteudo">
+
+  <div class="abas">
+    <button id="abaAgendar" class="ativo">Agendar</button>
+    <button id="abaMeus">Meus horários</button>
+  </div>
+
+  <!-- ============================ AGENDAR ============================ -->
+  <div id="telaAgendar">
+
+    <div class="passos" id="passos">
+      <div class="feito"></div><div></div><div></div>
+    </div>
+
+    <!-- 1. serviços -->
+    <section class="secao">
+      <h2>1 · Escolha os serviços</h2>
+      <div class="aviso" style="margin-bottom:10px">
+        Marque tudo o que você quer fazer. O app soma o valor automaticamente.
+      </div>
+      <div class="lista-servicos" id="listaServicos">
+        <div class="vazio"><span class="carregando"></span></div>
+      </div>
+    </section>
+
+    <!-- 2. profissional + data -->
+    <section class="secao escondido" id="secaoQuando">
+      <h2>2 · Escolha o dia</h2>
+
+      <div id="caixaProfissionais" class="escondido" style="margin-bottom:14px">
+        <div class="campo">
+          <label>Profissional</label>
+          <select id="selProfissional"></select>
+        </div>
+      </div>
+
+      <div class="linha-flex" style="margin-bottom:6px">
+        <button class="btn pequeno" id="semanaAntes">‹</button>
+        <div class="espaco" style="text-align:center;font-weight:700" id="rotuloMes">—</div>
+        <button class="btn pequeno" id="semanaDepois">›</button>
+      </div>
+      <div class="tira-datas" id="tiraDatas"></div>
+    </section>
+
+    <!-- 3. horário -->
+    <section class="secao escondido" id="secaoHorario">
+      <h2>3 · Escolha o horário</h2>
+      <div class="grade-horarios" id="gradeHorarios"></div>
+      <div class="vazio escondido" id="semHorario">Nenhum horário disponível nesse dia.</div>
+    </section>
+
+    <section class="secao escondido" id="secaoResumo">
+      <h2>Resumo</h2>
+      <div class="cartao" id="resumo"></div>
+    </section>
+  </div>
+
+  <!-- =========================== MEUS HORÁRIOS ======================== -->
+  <div id="telaMeus" class="escondido">
+    <div id="listaMeus"><div class="vazio"><span class="carregando"></span></div></div>
+
+    <section class="secao" style="margin-top:22px">
+      <h2>Achar pelo código</h2>
+      <div class="cartao">
+        <div class="campo">
+          <label>Digite o código do agendamento (ex.: A7K2QP)</label>
+          <input id="campoCodigo" maxlength="6" placeholder="ABC123" style="text-transform:uppercase">
+        </div>
+        <button class="btn largo" id="btnBuscarCodigo">Buscar</button>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<!-- ============================ BARRA DO TOTAL ======================== -->
+<div class="barra-total escondido" id="barraTotal">
+  <div class="interno">
+    <div class="valores">
+      <small id="resumoServicos">Nenhum serviço</small>
+      <b id="valorTotal">R$ 0,00</b>
+    </div>
+    <button class="btn ouro" id="btnPrincipal" disabled>Continuar</button>
+  </div>
+</div>
+
+<!-- ============================== MODAIS ============================= -->
+<div class="fundo-modal" id="modalDados">
+  <div class="modal">
+    <h3>Confirmar agendamento</h3>
+    <div id="confirmaResumo" class="cartao" style="margin-bottom:14px"></div>
+    <div class="campo">
+      <label>Seu nome</label>
+      <input id="campoNome" placeholder="Como o barbeiro te chama" maxlength="60" autocomplete="name">
+    </div>
+    <div class="campo">
+      <label>WhatsApp com DDD</label>
+      <input id="campoTelefone" placeholder="(75) 99999-9999" inputmode="numeric" autocomplete="tel">
+    </div>
+    <div class="campo">
+      <label>Observação (opcional)</label>
+      <input id="campoObs" placeholder="Ex.: máquina 2 nas laterais" maxlength="200">
+    </div>
+    <div class="linha-flex" style="gap:8px;margin-top:16px">
+      <button class="btn" id="btnFechaDados" style="flex:0 0 auto">Voltar</button>
+      <button class="btn ouro espaco" id="btnConfirmar">Confirmar horário</button>
+    </div>
+  </div>
+</div>
+
+<div class="fundo-modal" id="modalSucesso">
+  <div class="modal">
+    <div class="sucesso">
+      <div class="selo">✂️</div>
+      <h3>Horário confirmado!</h3>
+      <p style="color:var(--texto-fraco);margin:8px 0 0" id="sucessoTexto"></p>
+      <div class="codigo" id="sucessoCodigo">------</div>
+      <p style="color:var(--texto-fraco);font-size:.86rem;margin:0 0 18px">
+        Guarde esse código. Vamos te avisar quando a sua vez estiver chegando.
+      </p>
+      <button class="btn ouro largo" id="btnLigarAvisos">🔔 Quero ser avisado da minha vez</button>
+      <button class="btn largo" id="btnFechaSucesso" style="margin-top:8px">Ver meus horários</button>
+    </div>
+  </div>
+</div>
+
+<div id="balaoNotificacao"></div>
+
+<div class="rodape-demo">
+  Versão de demonstração · os agendamentos ficam guardados neste aparelho.
+  <div class="acoes">
+    <a href="dono/">Ver o painel do dono</a>
+    <button id="btnReiniciar">Reiniciar a demonstração</button>
+  </div>
+</div>
+
+<script>
+// ---------------------------------------------------------------------------
+// Versao de demonstracao: as mesmas rotas do servidor, s— que rodando dentro
+// do navegador de quem abre o link. Os dados ficam no proprio aparelho.
+// Este arquivo e injetado no demo.html por tools/gerar-demo.js.
+// ---------------------------------------------------------------------------
+const CHAVE = 'gl_demo_banco';
+const SENHA_DEMO = 'gl@2026';
+
+// ------------------------------ datas e ids --------------------------------
+function hojeISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function agoraHHMM() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+function diaDaSemana(dataISO) {
+  const [a, m, d] = dataISO.split('-').map(Number);
+  return new Date(Date.UTC(a, m - 1, d)).getUTCDay();
+}
+const paraMinutos = (hhmm) => {
+  const [h, m] = String(hhmm).split(':').map(Number);
+  return h * 60 + m;
+};
+const paraHora = (min) =>
+  `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+
+const novoId = () => Math.random().toString(36).slice(2, 11);
+function novoCodigo() {
+  const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let saida = '';
+  for (let i = 0; i < 6; i++) saida += letras[Math.floor(Math.random() * letras.length)];
+  return saida;
+}
+const somarDiasISO = (iso, dias) => {
+  const [a, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(a, m - 1, d) + dias * 86400000).toISOString().slice(0, 10);
+};
+
+// -------------------------------- o banco ----------------------------------
+const GRADE_PADRAO = [
+  '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
+  '14:00', '14:30', '15:00', '15:30', '16:00', '16:30',
+  '17:00', '17:30', '18:00', '18:30',
+];
+
+function bancoInicial() {
+  const servicos = [
+    ['Corte', 30, 30, 'Máquina, tesoura e acabamento na régua.'],
+    ['Barba', 15, 20, 'Toalha quente, navalha e finalização.'],
+    ['Cavanhaque', 12, 15, 'Desenho e acabamento do cavanhaque.'],
+    ['Sobrancelha', 10, 10, 'Limpeza e design na navalha.'],
+    ['Pezinho', 10, 10, 'Acabamento da nuca e das costeletas.'],
+    ['Pigmentação', 20, 20, 'Preenchimento de falhas no cabelo ou barba.'],
+    ['Luzes', 80, 60, 'Mechas descoloridas com touca ou papel.'],
+    ['Nevou (global)', 100, 60, 'Descoloração total do cabelo.'],
+  ].map(([nome, preco, duracao, descricao], i) => ({
+    id: novoId(), nome, preco, duracao, descricao, ativo: true, ordem: i + 1,
+  }));
+
+  const profissional = { id: novoId(), nome: 'Gustavo L.', apelido: 'Gustavo', ativo: true, ordem: 1 };
+  const hoje = hojeISO();
+  const acha = (nome) => servicos.find((s) => s.nome === nome);
+
+  // fila de exemplo, para quem abrir o link já ver o painel funcionando
+  const exemplos = [
+    ['Marcos Andrade', '75988880001', '09:00', ['Corte']],
+    ['Rafael Nunes', '75988880002', '09:30', ['Corte', 'Barba']],
+    ['Diego Alves', '75988880003', '10:30', ['Corte', 'Sobrancelha', 'Pigmentação']],
+  ].map(([nome, telefone, hora, nomes]) => {
+    const escolhidos = nomes.map(acha).map((s) => ({ id: s.id, nome: s.nome, preco: s.preco, duracao: s.duracao }));
+    return {
+      id: novoId(),
+      codigo: novoCodigo(),
+      data: hoje,
+      hora,
+      profissionalId: profissional.id,
+      cliente: { nome, telefone, dispositivo: 'exemplo' },
+      servicos: escolhidos,
+      total: escolhidos.reduce((s, x) => s + x.preco, 0),
+      duracao: escolhidos.reduce((s, x) => s + x.duracao, 0),
+      observacao: '',
+      status: 'agendado',
+      criadoEm: new Date().toISOString(),
+      exemplo: true,
+      avisadoProximo: false,
+    };
+  });
+
+  return {
+    config: {
+      nome: 'GL Barbearia',
+      barbeiro: 'Gustavo L.',
+      telefone: '',
+      whatsapp: '',
+      endereco: '',
+      instagram: '',
+      recado: 'Cortes na régua, do clássico ao moderno.',
+      intervalo: 30,
+      diasFuturos: 30,
+      antecedenciaMin: 30,
+      senha: SENHA_DEMO,
+    },
+    servicos,
+    profissionais: [profissional],
+    horarios: { 0: [], 1: [...GRADE_PADRAO], 2: [...GRADE_PADRAO], 3: [...GRADE_PADRAO], 4: [...GRADE_PADRAO], 5: [...GRADE_PADRAO], 6: [...GRADE_PADRAO] },
+    horariosEspeciais: {},
+    bloqueios: [],
+    agendamentos: exemplos,
+    diaDosExemplos: hoje,
+  };
+}
+
+let banco = null;
+
+function ler() {
+  if (banco) return banco;
+  try {
+    const guardado = localStorage.getItem(CHAVE);
+    banco = guardado ? JSON.parse(guardado) : bancoInicial();
+    // os exemplos acompanham o dia de hoje, senao a fila abre sempre vazia
+    if (banco.diaDosExemplos && banco.diaDosExemplos !== hojeISO()) {
+      const novoDia = hojeISO();
+      banco.agendamentos.forEach((a) => {
+        if (a.exemplo && a.data === banco.diaDosExemplos) {
+          a.data = novoDia;
+          a.status = 'agendado';
+        }
+      });
+      banco.diaDosExemplos = novoDia;
+    }
+  } catch {
+    banco = bancoInicial();
+  }
+  return banco;
+}
+
+function gravar() {
+  try { localStorage.setItem(CHAVE, JSON.stringify(banco)); } catch { /* aba anônima */ }
+}
+
+function zerarDemo() {
+  localStorage.removeItem(CHAVE);
+  localStorage.removeItem('gl_token');
+  banco = null;
+  location.reload();
+}
+
+// ------------------------------ regras da agenda ---------------------------
+// (mesma lógica do servidor - ver server/agenda.js)
+const ATIVOS = ['agendado', 'em_atendimento'];
+
+function gradeDoDia(dados, dataISO) {
+  if (dados.bloqueios.some((b) => b.data === dataISO)) return [];
+  const especial = dados.horariosEspeciais?.[dataISO];
+  const lista = Array.isArray(especial) ? especial : (dados.horarios[String(diaDaSemana(dataISO))] || []);
+  return [...lista].sort((a, b) => paraMinutos(a) - paraMinutos(b));
+}
+
+function ocupacao(dados, dataISO, profissionalId) {
+  return dados.agendamentos
+    .filter((a) => a.data === dataISO && ATIVOS.includes(a.status))
+    .filter((a) => !profissionalId || a.profissionalId === profissionalId)
+    .map((a) => ({ id: a.id, inicio: paraMinutos(a.hora), fim: paraMinutos(a.hora) + (a.duracao || 30) }));
+}
+
+function horariosLivres(dados, { data, profissionalId, duracao = 30, ignorarId = null }) {
+  const grade = gradeDoDia(dados, data);
+  if (!grade.length) return [];
+  const intervalo = dados.config.intervalo || 30;
+  const tomados = ocupacao(dados, data, profissionalId).filter((o) => o.id !== ignorarId);
+  const ehHoje = data === hojeISO();
+  const limiteHoje = paraMinutos(agoraHHMM()) + (dados.config.antecedenciaMin ?? 0);
+  const naGrade = new Set(grade);
+
+  return grade.filter((hora) => {
+    const inicio = paraMinutos(hora);
+    const fim = inicio + duracao;
+    if (ehHoje && inicio < limiteHoje) return false;
+    for (let t = inicio; t < fim; t += intervalo) if (!naGrade.has(paraHora(t))) return false;
+    return !tomados.some((o) => inicio < o.fim && o.inicio < fim);
+  });
+}
+
+function filaDoDia(dados, dataISO, profissionalId = null) {
+  return dados.agendamentos
+    .filter((a) => a.data === dataISO)
+    .filter((a) => !profissionalId || a.profissionalId === profissionalId)
+    .sort((a, b) => paraMinutos(a.hora) - paraMinutos(b.hora));
+}
+
+function proximosDaFila(dados, atual, quantidade = 2) {
+  return filaDoDia(dados, atual.data, atual.profissionalId)
+    .filter((a) => a.status === 'agendado' && paraMinutos(a.hora) > paraMinutos(atual.hora))
+    .slice(0, quantidade);
+}
+
+function posicaoNaFila(dados, agendamento) {
+  const fila = filaDoDia(dados, agendamento.data, agendamento.profissionalId).filter((a) => ATIVOS.includes(a.status));
+  const indice = fila.findIndex((a) => a.id === agendamento.id);
+  return indice < 0 ? null : { posicao: indice + 1, total: fila.length };
+}
+
+// -------------------------------- utilidades -------------------------------
+const dinheiro = (v) => Math.round(Number(v) * 100) / 100;
+const limpar = (t, max = 120) => String(t ?? '').trim().slice(0, max);
+const soDigitos = (t) => String(t ?? '').replace(/\D/g, '');
+const ehData = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v));
+const ehHora = (v) => /^\d{2}:\d{2}$/.test(String(v));
+
+function falhar(mensagem, status = 400) {
+  const erro = new Error(mensagem);
+  erro.status = status;
+  throw erro;
+}
+
+function servicosPorId(dados, ids) {
+  const mapa = new Map(dados.servicos.map((s) => [s.id, s]));
+  return (Array.isArray(ids) ? ids : [])
+    .map((id) => mapa.get(id))
+    .filter((s) => s && s.ativo)
+    .map((s) => ({ id: s.id, nome: s.nome, preco: dinheiro(s.preco), duracao: Number(s.duracao) || 30 }));
+}
+
+function publico(a, dados) {
+  const prof = dados.profissionais.find((p) => p.id === a.profissionalId);
+  return { ...a, profissional: prof?.nome || dados.config.barbeiro, fila: posicaoNaFila(dados, a) };
+}
+
+// ---------------------- a notificação, mostrada na tela --------------------
+// Numa demonstração não dá para enviar push de verdade (isso precisa do
+// servidor e de um endereço https próprio). Então o aviso aparece como um
+// balão igual ao que o cliente veria no celular dele.
+function mostrarBalao(titulo, corpo) {
+  const caixa = document.getElementById('balaoNotificacao');
+  if (!caixa) return;
+  caixa.innerHTML = `
+    <div class="balao">
+      <img src="${window.GL_LOGO || ''}" alt="">
+      <div class="texto">
+        <b>${titulo}</b>
+        <p>${corpo}</p>
+        <small>GL Barbearia · agora</small>
+      </div>
+    </div>`;
+  caixa.classList.add('mostra');
+  navigator.vibrate?.([200, 100, 200]);
+  clearTimeout(mostrarBalao.tempo);
+  mostrarBalao.tempo = setTimeout(() => caixa.classList.remove('mostra'), 7000);
+  caixa.onclick = () => caixa.classList.remove('mostra');
+}
+
+// ---------------------------------- rotas ----------------------------------
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function api(caminho, opcoes = {}) {
+  const metodo = (opcoes.method || 'GET').toUpperCase();
+  const corpo = opcoes.corpo || (opcoes.body ? JSON.parse(opcoes.body) : {});
+  const [rota, textoConsulta] = String(caminho).split('?');
+  const q = Object.fromEntries(new URLSearchParams(textoConsulta || ''));
+  const dados = ler();
+
+  await espera(90); // um respiro, para as telas de carregamento aparecerem
+
+  const resposta = rotear(metodo, rota, q, corpo || {}, dados);
+  gravar();
+  return resposta;
+}
+
+function rotear(metodo, rota, q, corpo, dados) {
+  const partes = rota.split('/').filter(Boolean); // ['api', 'admin', ...]
+
+  // ------------------------------- público ---------------------------------
+  if (rota === '/api/config') {
+    const { nome, barbeiro, telefone, whatsapp, endereco, instagram, recado, diasFuturos, intervalo } = dados.config;
+    return {
+      barbearia: { nome, barbeiro, telefone, whatsapp, endereco, instagram, recado, diasFuturos, intervalo },
+      servicos: dados.servicos.filter((s) => s.ativo).sort((a, b) => (a.ordem || 99) - (b.ordem || 99))
+        .map(({ id, nome: n, preco, duracao, descricao }) => ({ id, nome: n, preco, duracao, descricao })),
+      profissionais: dados.profissionais.filter((p) => p.ativo)
+        .map(({ id, nome: n, apelido }) => ({ id, nome: n, apelido })),
+      chavePush: null,
+      hoje: hojeISO(),
+    };
+  }
+
+  if (rota === '/api/horarios') {
+    if (!ehData(q.data)) falhar('Data inválida.');
+    const duracao = Math.max(10, Number(q.duracao) || dados.config.intervalo);
+    const grade = gradeDoDia(dados, q.data);
+    return { data: q.data, grade, livres: horariosLivres(dados, { data: q.data, profissionalId: q.profissionalId, duracao }), fechado: !grade.length };
+  }
+
+  if (rota === '/api/agendar') {
+    const nome = limpar(corpo.nome, 60);
+    const telefone = soDigitos(corpo.telefone).slice(0, 15);
+    if (nome.length < 2) falhar('Informe seu nome.');
+    if (telefone.length < 10) falhar('Informe um telefone válido com DDD.');
+    if (!ehData(corpo.data) || !ehHora(corpo.hora)) falhar('Escolha a data e o horário.');
+
+    const escolhidos = servicosPorId(dados, corpo.servicos);
+    if (!escolhidos.length) falhar('Marque pelo menos um serviço.');
+
+    const prof = dados.profissionais.find((p) => p.id === corpo.profissionalId && p.ativo) || dados.profissionais.find((p) => p.ativo);
+    const total = dinheiro(escolhidos.reduce((s, x) => s + x.preco, 0));
+    const duracao = escolhidos.reduce((s, x) => s + x.duracao, 0);
+
+    if (!horariosLivres(dados, { data: corpo.data, profissionalId: prof.id, duracao }).includes(corpo.hora)) {
+      falhar('Esse horário acabou de ser ocupado. Escolha outro.', 409);
+    }
+    const repetido = dados.agendamentos.find((a) => a.data === corpo.data && a.cliente?.telefone === telefone && ATIVOS.includes(a.status));
+    if (repetido) falhar(`Você já tem um horário nesse dia às ${repetido.hora} (código ${repetido.codigo}).`, 409);
+
+    const novo = {
+      id: novoId(),
+      codigo: novoCodigo(),
+      data: corpo.data,
+      hora: corpo.hora,
+      profissionalId: prof.id,
+      cliente: { nome, telefone, dispositivo: limpar(corpo.dispositivo, 60) },
+      servicos: escolhidos,
+      total,
+      duracao,
+      observacao: limpar(corpo.observacao, 200),
+      status: 'agendado',
+      criadoEm: new Date().toISOString(),
+      avisadoProximo: false,
+    };
+    dados.agendamentos.push(novo);
+    return { ok: true, agendamento: publico(novo, dados) };
+  }
+
+  if (rota === '/api/meus') {
+    const dispositivo = limpar(q.dispositivo, 60);
+    const telefone = soDigitos(q.telefone);
+    const lista = dados.agendamentos
+      .filter((a) => (dispositivo && a.cliente?.dispositivo === dispositivo) || (telefone && a.cliente?.telefone === telefone))
+      .sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora))
+      .map((a) => publico(a, dados));
+    return { agendamentos: lista, hoje: hojeISO(), agora: agoraHHMM() };
+  }
+
+  if (partes[1] === 'agendamento' && partes[2]) {
+    const alvo = dados.agendamentos.find((a) => a.codigo === String(partes[2]).toUpperCase());
+    if (!alvo) falhar('Código não encontrado.', 404);
+    return { agendamento: publico(alvo, dados) };
+  }
+
+  if (rota === '/api/cancelar') {
+    const alvo = dados.agendamentos.find((a) => a.codigo === String(corpo.codigo || '').toUpperCase());
+    if (!alvo) falhar('Agendamento não encontrado.', 404);
+    if (alvo.cliente?.dispositivo && corpo.dispositivo && alvo.cliente.dispositivo !== corpo.dispositivo) {
+      falhar('Esse agendamento é de outro aparelho.', 403);
+    }
+    if (!ATIVOS.includes(alvo.status)) falhar('Esse horário já foi encerrado.');
+    alvo.status = 'cancelado';
+    return { ok: true };
+  }
+
+  if (rota.startsWith('/api/push/')) return { ok: true, enviados: 0 };
+
+  // -------------------------------- admin ----------------------------------
+  if (rota === '/api/admin/login') {
+    if (String(corpo.senha) !== dados.config.senha) falhar('Senha incorreta.', 401);
+    return { token: 'demo-' + novoId() };
+  }
+
+  if (rota === '/api/admin/resumo') {
+    const hoje = hojeISO();
+    const doDia = filaDoDia(dados, hoje);
+    const mes = hoje.slice(0, 7);
+    const doMes = dados.agendamentos.filter((a) => a.data.startsWith(mes) && a.status === 'concluido');
+    return {
+      hoje,
+      agora: agoraHHMM(),
+      fila: doDia.map((a) => publico(a, dados)),
+      numeros: {
+        agendadosHoje: doDia.filter((a) => ATIVOS.includes(a.status)).length,
+        concluidosHoje: doDia.filter((a) => a.status === 'concluido').length,
+        faturadoHoje: dinheiro(doDia.filter((a) => a.status === 'concluido').reduce((s, a) => s + a.total, 0)),
+        previstoHoje: dinheiro(doDia.filter((a) => ATIVOS.includes(a.status)).reduce((s, a) => s + a.total, 0)),
+        atendimentosMes: doMes.length,
+        faturadoMes: dinheiro(doMes.reduce((s, a) => s + a.total, 0)),
+      },
+      emAtendimento: doDia.find((a) => a.status === 'em_atendimento') || null,
+    };
+  }
+
+  if (rota === '/api/admin/agenda') {
+    const data = ehData(q.data) ? q.data : hojeISO();
+    const grade = gradeDoDia(dados, data);
+    return { data, grade, fechado: !grade.length, agendamentos: filaDoDia(dados, data).map((a) => publico(a, dados)) };
+  }
+
+  if (rota === '/api/admin/agendamentos' && metodo === 'POST') {
+    const escolhidos = servicosPorId(dados, corpo.servicos);
+    if (!escolhidos.length) falhar('Escolha os serviços.');
+    if (!ehData(corpo.data) || !ehHora(corpo.hora)) falhar('Data ou horário inválido.');
+    const prof = dados.profissionais.find((p) => p.ativo);
+    const novo = {
+      id: novoId(),
+      codigo: novoCodigo(),
+      data: corpo.data,
+      hora: corpo.hora,
+      profissionalId: prof?.id,
+      cliente: { nome: limpar(corpo.nome, 60) || 'Cliente', telefone: soDigitos(corpo.telefone), dispositivo: '' },
+      servicos: escolhidos,
+      total: dinheiro(escolhidos.reduce((s, x) => s + x.preco, 0)),
+      duracao: escolhidos.reduce((s, x) => s + x.duracao, 0),
+      observacao: limpar(corpo.observacao, 200),
+      status: 'agendado',
+      criadoEm: new Date().toISOString(),
+      origem: 'balcao',
+    };
+    dados.agendamentos.push(novo);
+    return { ok: true, agendamento: publico(novo, dados) };
+  }
+
+  // /api/admin/agendamentos/:id/:acao
+  if (partes[2] === 'agendamentos' && partes[3] && partes[4]) {
+    const alvo = dados.agendamentos.find((a) => a.id === partes[3]);
+    if (!alvo) falhar('Agendamento não encontrado.', 404);
+    const acao = partes[4];
+
+    if (acao === 'iniciar') {
+      dados.agendamentos
+        .filter((a) => a.data === alvo.data && a.status === 'em_atendimento')
+        .forEach((a) => { a.status = 'concluido'; a.concluidoEm = new Date().toISOString(); });
+      alvo.status = 'em_atendimento';
+      alvo.iniciadoEm = new Date().toISOString();
+
+      const proximos = proximosDaFila(dados, alvo, 2);
+      const avisados = [];
+      if (proximos[0]) {
+        proximos[0].avisadoProximo = true;
+        mostrarBalao('Você é o próximo! 💈',
+          `Chegou a sua vez, ${proximos[0].cliente.nome.split(' ')[0]}! O ${dados.config.barbeiro} está finalizando o cliente anterior. Seu horário é ${proximos[0].hora}.`);
+        avisados.push({ nome: proximos[0].cliente?.nome, hora: proximos[0].hora, push: 1 });
+      }
+      if (proximos[1]) avisados.push({ nome: proximos[1].cliente?.nome, hora: proximos[1].hora, push: 1 });
+      return { ok: true, agendamento: publico(alvo, dados), avisados };
+    }
+
+    if (acao === 'concluir') { alvo.status = 'concluido'; alvo.concluidoEm = new Date().toISOString(); return { ok: true }; }
+    if (acao === 'faltou') { alvo.status = 'faltou'; return { ok: true }; }
+    if (acao === 'cancelar') {
+      alvo.status = 'cancelado';
+      mostrarBalao('Horário cancelado',
+        `${alvo.cliente.nome.split(' ')[0]}, seu horário de ${alvo.data.split('-').reverse().join('/')} às ${alvo.hora} foi cancelado pela barbearia.`);
+      return { ok: true };
+    }
+    if (acao === 'avisar') {
+      mostrarBalao('GL Barbearia te chamou 💈',
+        `${alvo.cliente.nome.split(' ')[0]}, a barbearia está te chamando! Seu horário é ${alvo.hora}.`);
+      return { ok: true, enviados: 1 };
+    }
+    if (acao === 'mover') {
+      if (!ehData(corpo.data) || !ehHora(corpo.hora)) falhar('Data ou horário inválido.');
+      alvo.data = corpo.data;
+      alvo.hora = corpo.hora;
+      return { ok: true, agendamento: publico(alvo, dados) };
+    }
+  }
+
+  // ----------------------------- serviços ----------------------------------
+  if (rota === '/api/admin/servicos' && metodo === 'GET') {
+    return { servicos: [...dados.servicos].sort((a, b) => (a.ordem || 99) - (b.ordem || 99)) };
+  }
+  if (rota === '/api/admin/servicos' && metodo === 'POST') {
+    const nome = limpar(corpo.nome, 60);
+    if (!nome) falhar('Dê um nome ao serviço.');
+    const servico = {
+      id: novoId(), nome,
+      preco: Math.max(0, dinheiro(corpo.preco) || 0),
+      duracao: Math.max(5, Number(corpo.duracao) || 30),
+      descricao: limpar(corpo.descricao, 140),
+      ativo: corpo.ativo !== false,
+      ordem: dados.servicos.length + 1,
+    };
+    dados.servicos.push(servico);
+    return { ok: true, servico };
+  }
+  if (partes[2] === 'servicos' && partes[3]) {
+    const alvo = dados.servicos.find((s) => s.id === partes[3]);
+    if (metodo === 'DELETE') {
+      dados.servicos = dados.servicos.filter((s) => s.id !== partes[3]);
+      return { ok: true };
+    }
+    if (!alvo) falhar('Serviço não encontrado.', 404);
+    if (corpo.nome !== undefined) alvo.nome = limpar(corpo.nome, 60) || alvo.nome;
+    if (corpo.preco !== undefined) alvo.preco = Math.max(0, dinheiro(corpo.preco) || 0);
+    if (corpo.duracao !== undefined) alvo.duracao = Math.max(5, Number(corpo.duracao) || 30);
+    if (corpo.descricao !== undefined) alvo.descricao = limpar(corpo.descricao, 140);
+    if (corpo.ativo !== undefined) alvo.ativo = !!corpo.ativo;
+    return { ok: true, servico: alvo };
+  }
+
+  // --------------------------- profissionais -------------------------------
+  if (rota === '/api/admin/profissionais' && metodo === 'GET') return { profissionais: dados.profissionais };
+  if (rota === '/api/admin/profissionais' && metodo === 'POST') {
+    const nome = limpar(corpo.nome, 60);
+    if (!nome) falhar('Informe o nome.');
+    const prof = { id: novoId(), nome, apelido: nome.split(' ')[0], ativo: true, ordem: dados.profissionais.length + 1 };
+    dados.profissionais.push(prof);
+    return { ok: true, profissional: prof };
+  }
+  if (partes[2] === 'profissionais' && partes[3]) {
+    const alvo = dados.profissionais.find((p) => p.id === partes[3]);
+    if (metodo === 'DELETE') {
+      if (dados.profissionais.length <= 1) falhar('Deixe pelo menos um profissional.');
+      dados.profissionais = dados.profissionais.filter((p) => p.id !== partes[3]);
+      return { ok: true };
+    }
+    if (!alvo) falhar('Profissional não encontrado.', 404);
+    if (corpo.nome !== undefined) alvo.nome = limpar(corpo.nome, 60) || alvo.nome;
+    if (corpo.ativo !== undefined) alvo.ativo = !!corpo.ativo;
+    return { ok: true, profissional: alvo };
+  }
+
+  // ------------------------------ horários ---------------------------------
+  if (rota === '/api/admin/horarios' && metodo === 'GET') {
+    return { horarios: dados.horarios, especiais: dados.horariosEspeciais, bloqueios: dados.bloqueios };
+  }
+  if (rota === '/api/admin/horarios' && metodo === 'PUT') {
+    const dia = String(Number(corpo.dia));
+    if (!/^[0-6]$/.test(dia)) falhar('Dia da semana inválido.');
+    const lista = [...new Set((corpo.horarios || []).filter(ehHora))].sort((a, b) => paraMinutos(a) - paraMinutos(b));
+    dados.horarios[dia] = lista;
+    return { ok: true, dia, horarios: lista };
+  }
+  if (rota === '/api/admin/horarios/dia' && metodo === 'PUT') {
+    if (!ehData(corpo.data)) falhar('Data inválida.');
+    if (corpo.remover) delete dados.horariosEspeciais[corpo.data];
+    else dados.horariosEspeciais[corpo.data] = [...new Set((corpo.horarios || []).filter(ehHora))].sort();
+    return { ok: true };
+  }
+
+  if (rota === '/api/admin/bloqueios' && metodo === 'GET') return { bloqueios: dados.bloqueios };
+  if (rota === '/api/admin/bloqueios' && metodo === 'POST') {
+    if (!ehData(corpo.data)) falhar('Data inválida.');
+    const bloqueio = { id: novoId(), data: corpo.data, motivo: limpar(corpo.motivo, 80) || 'Fechado' };
+    dados.bloqueios = dados.bloqueios.filter((b) => b.data !== corpo.data);
+    dados.bloqueios.push(bloqueio);
+    return { ok: true, bloqueio };
+  }
+  if (partes[2] === 'bloqueios' && partes[3] && metodo === 'DELETE') {
+    dados.bloqueios = dados.bloqueios.filter((b) => b.id !== partes[3]);
+    return { ok: true };
+  }
+
+  // ----------------------------- configuração ------------------------------
+  if (rota === '/api/admin/config' && metodo === 'GET') {
+    const { senha, ...resto } = dados.config;
+    return { config: resto };
+  }
+  if (rota === '/api/admin/config' && metodo === 'PUT') {
+    for (const campo of ['nome', 'barbeiro', 'telefone', 'whatsapp', 'endereco', 'instagram', 'recado']) {
+      if (corpo[campo] !== undefined) dados.config[campo] = limpar(corpo[campo], 160);
+    }
+    if (corpo.antecedenciaMin !== undefined) dados.config.antecedenciaMin = Math.max(0, Number(corpo.antecedenciaMin) || 0);
+    if (corpo.diasFuturos !== undefined) dados.config.diasFuturos = Math.min(180, Math.max(1, Number(corpo.diasFuturos) || 30));
+    const { senha, ...resto } = dados.config;
+    document.querySelectorAll('[data-recado]').forEach((e) => { e.textContent = dados.config.recado || ''; });
+    return { ok: true, config: resto };
+  }
+  if (rota === '/api/admin/senha') {
+    if (String(corpo.atual) !== dados.config.senha) falhar('Senha atual incorreta.', 401);
+    if (String(corpo.nova || '').length < 4) falhar('A nova senha precisa de pelo menos 4 caracteres.');
+    dados.config.senha = String(corpo.nova);
+    return { ok: true };
+  }
+
+  if (rota === '/api/admin/relatorio') {
+    const de = ehData(q.de) ? q.de : hojeISO().slice(0, 8) + '01';
+    const ate = ehData(q.ate) ? q.ate : hojeISO();
+    const lista = dados.agendamentos.filter((a) => a.data >= de && a.data <= ate && a.status === 'concluido');
+    const porServico = new Map();
+    for (const ag of lista) {
+      for (const s of ag.servicos) {
+        const atual = porServico.get(s.nome) || { nome: s.nome, quantidade: 0, valor: 0 };
+        atual.quantidade++;
+        atual.valor = dinheiro(atual.valor + s.preco);
+        porServico.set(s.nome, atual);
+      }
+    }
+    const faturamento = dinheiro(lista.reduce((s, a) => s + a.total, 0));
+    return {
+      de, ate,
+      atendimentos: lista.length,
+      faturamento,
+      ticketMedio: lista.length ? dinheiro(faturamento / lista.length) : 0,
+      porServico: [...porServico.values()].sort((a, b) => b.valor - a.valor),
+    };
+  }
+
+  if (rota === '/api/datas') return { datas: [] };
+
+  falhar(`Rota não encontrada: ${rota}`, 404);
+  return null;
+}
+
+
+// ---------------------------------------------------------------------------
+// Funcoes usadas pelas duas telas (cliente e admin)
+// ---------------------------------------------------------------------------
+
+/** Identificador do aparelho: liga os agendamentos e as notificacoes a ele. */
+function dispositivo() {
+  let id = localStorage.getItem('gl_dispositivo');
+  if (!id) {
+    id = 'ap_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem('gl_dispositivo', id);
+  }
+  return id;
+}
+
+
+
+// -------------------------------- formatacao -------------------------------
+const moeda = (valor) =>
+  Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+const dataBR = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
+
+const SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const SEMANA_CURTA = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+function pedacosData(iso) {
+  const [a, m, d] = iso.split('-').map(Number);
+  const data = new Date(Date.UTC(a, m - 1, d));
+  return {
+    dia: String(d).padStart(2, '0'),
+    mes: MESES[m - 1],
+    semana: SEMANA[data.getUTCDay()],
+    semanaCurta: SEMANA_CURTA[data.getUTCDay()],
+    numeroSemana: data.getUTCDay(),
+  };
+}
+
+function somarDias(iso, dias) {
+  const [a, m, d] = iso.split('-').map(Number);
+  const data = new Date(Date.UTC(a, m - 1, d) + dias * 86400000);
+  return data.toISOString().slice(0, 10);
+}
+
+const minutosParaTexto = (min) => {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  if (!h) return `${m}min`;
+  return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`;
+};
+
+const telefoneBonito = (tel) => {
+  const d = String(tel || '').replace(/\D/g, '');
+  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return tel || '';
+};
+
+const ROTULOS = {
+  agendado: 'Agendado',
+  em_atendimento: 'Na cadeira',
+  concluido: 'Concluído',
+  cancelado: 'Cancelado',
+  faltou: 'Não veio',
+};
+
+// ---------------------------------- toast ----------------------------------
+let temporizadorToast = null;
+function toast(mensagem, tipo = '') {
+  let caixa = document.getElementById('toast');
+  if (!caixa) {
+    caixa = document.createElement('div');
+    caixa.id = 'toast';
+    document.body.appendChild(caixa);
+  }
+  caixa.textContent = mensagem;
+  caixa.className = `mostra ${tipo}`;
+  clearTimeout(temporizadorToast);
+  temporizadorToast = setTimeout(() => { caixa.className = tipo; }, 3600);
+}
+
+// ------------------------------ service worker -----------------------------
+
+
+/** Aviso mostrado enquanto o app esta aberto (nao depende do push). */
+function avisoLocal(titulo, corpo) {
+  try {
+    navigator.vibrate?.([200, 100, 200, 100, 400]);
+    if (window.Notification?.permission === 'granted') {
+      navigator.serviceWorker?.ready?.then((r) => r.showNotification(titulo, {
+        body: corpo,
+        icon: '/img/icone-192.png',
+        badge: '/img/icone-192.png',
+        vibrate: [200, 100, 200],
+        tag: 'aviso-local',
+      })).catch(() => {});
+    }
+  } catch { /* silencioso */ }
+  toast(`${titulo} — ${corpo}`, 'ok');
+}
+
+/** Aplica o nome/logo da barbearia no cabeçalho. */
+function pintarMarca(barbearia) {
+  document.querySelectorAll('[data-nome-barbearia]').forEach((e) => { e.textContent = barbearia.nome; });
+  document.querySelectorAll('[data-recado]').forEach((e) => { e.textContent = barbearia.recado || ''; });
+  if (barbearia.nome) document.title = `${barbearia.nome} — agendamento`;
+}
+
+
+async function registrarSW() {
+  if (!('serviceWorker' in navigator)) return null;
+  try { return await navigator.serviceWorker.register("sw.js"); } catch { return null; }
+}
+const pushLigado = () => localStorage.getItem('gl_demo_push') === '1';
+async function ativarNotificacoes() {
+  try {
+    if (window.Notification && Notification.permission === 'default') await Notification.requestPermission();
+  } catch { /* alguns navegadores bloqueiam o pedido */ }
+  localStorage.setItem('gl_demo_push', '1');
+  mostrarBalao('Avisos ligados ✅', 'É assim que o aviso vai chegar quando a sua vez estiver chegando.');
+  return { ok: true };
+}
+function ligarBotaoReiniciar() {
+  const botao = document.getElementById('btnReiniciar');
+  if (botao) botao.addEventListener('click', () => {
+    if (confirm('Apagar os agendamentos de teste e voltar ao começo?')) zerarDemo();
+  });
+}
+
+
+(function () {
+
+// ---------------------------------------------------------------------------
+// Tela do cliente: escolher servicos, ver o total, marcar horario e
+// acompanhar a fila.
+// ---------------------------------------------------------------------------
+
+const $ = (id) => document.getElementById(id);
+
+const estado = {
+  barbearia: {},
+  servicos: [],
+  profissionais: [],
+  chavePush: null,
+  marcados: new Set(),
+  profissionalId: null,
+  data: null,
+  hora: null,
+  livres: [],
+  inicioTira: null,
+  hoje: null,
+  meus: [],
+  posicoes: new Map(),   // guarda a posicao anterior de cada agendamento
+};
+
+// ============================== inicializacao ==============================
+async function iniciar() {
+  registrarSW();
+
+  try {
+    const config = await api('/api/config');
+    estado.barbearia = config.barbearia;
+    estado.servicos = config.servicos;
+    estado.profissionais = config.profissionais;
+    estado.chavePush = config.chavePush;
+    estado.hoje = config.hoje;
+    estado.inicioTira = config.hoje;
+    estado.profissionalId = config.profissionais[0]?.id || null;
+
+    pintarMarca(config.barbearia);
+    montarServicos();
+    montarProfissionais();
+    montarTira();
+    atualizarBarra();
+  } catch (erro) {
+    $('listaServicos').innerHTML =
+      `<div class="vazio">Não consegui carregar os serviços.<br><small>${erro.message}</small></div>`;
+  }
+
+  carregarMeus();
+  setInterval(carregarMeus, 25000);
+
+  const parametros = new URLSearchParams(location.search);
+  if (parametros.get('ver') === 'meus') trocarAba('meus');
+
+  navigator.serviceWorker?.addEventListener?.('message', (evento) => {
+    if (evento.data?.tipo === 'notificacao-clicada') {
+      trocarAba('meus');
+      carregarMeus();
+    }
+  });
+
+  atualizarSino();
+}
+
+// ================================ servicos =================================
+function montarServicos() {
+  const lista = $('listaServicos');
+  if (!estado.servicos.length) {
+    lista.innerHTML = '<div class="vazio">A barbearia ainda não cadastrou os serviços.</div>';
+    return;
+  }
+
+  lista.innerHTML = estado.servicos.map((s) => `
+    <div class="servico" data-id="${s.id}">
+      <div class="caixinha"></div>
+      <div class="info">
+        <b>${escapar(s.nome)}</b>
+        <small>${escapar(s.descricao || '')} ${s.descricao ? '·' : ''} ${minutosParaTexto(s.duracao)}</small>
+      </div>
+      <div class="preco">${moeda(s.preco)}</div>
+    </div>
+  `).join('');
+
+  lista.querySelectorAll('.servico').forEach((elemento) => {
+    elemento.addEventListener('click', () => alternarServico(elemento.dataset.id, elemento));
+  });
+}
+
+function alternarServico(id, elemento) {
+  if (estado.marcados.has(id)) estado.marcados.delete(id);
+  else estado.marcados.add(id);
+
+  elemento.classList.toggle('marcado', estado.marcados.has(id));
+  navigator.vibrate?.(12);
+
+  // trocar de serviço muda a duração: os horários precisam ser recalculados
+  estado.hora = null;
+  atualizarBarra();
+  if (estado.marcados.size && estado.data) carregarHorarios();
+  if (!estado.marcados.size) {
+    $('secaoQuando').classList.add('escondido');
+    $('secaoHorario').classList.add('escondido');
+    $('secaoResumo').classList.add('escondido');
+  } else {
+    $('secaoQuando').classList.remove('escondido');
+  }
+}
+
+const escolhidos = () => estado.servicos.filter((s) => estado.marcados.has(s.id));
+const totalGeral = () => escolhidos().reduce((soma, s) => soma + s.preco, 0);
+const duracaoGeral = () => escolhidos().reduce((soma, s) => soma + s.duracao, 0);
+
+// =============================== barra do total ============================
+function atualizarBarra() {
+  const lista = escolhidos();
+  const barra = $('barraTotal');
+  barra.classList.remove('escondido');
+
+  $('valorTotal').textContent = moeda(totalGeral());
+  $('resumoServicos').textContent = lista.length
+    ? `${lista.length} ${lista.length === 1 ? 'serviço' : 'serviços'} · ${minutosParaTexto(duracaoGeral())}`
+    : 'Nenhum serviço marcado';
+
+  const botao = $('btnPrincipal');
+  if (!lista.length) {
+    botao.disabled = true;
+    botao.textContent = 'Escolha um serviço';
+  } else if (!estado.data) {
+    botao.disabled = false;
+    botao.textContent = 'Escolher o dia';
+  } else if (!estado.hora) {
+    botao.disabled = false;
+    botao.textContent = 'Escolher a hora';
+  } else {
+    botao.disabled = false;
+    botao.textContent = 'Confirmar horário';
+  }
+
+  const passos = $('passos').children;
+  passos[0].classList.toggle('feito', lista.length > 0);
+  passos[1].classList.toggle('feito', !!estado.data);
+  passos[2].classList.toggle('feito', !!estado.hora);
+
+  montarResumo();
+}
+
+$('btnPrincipal').addEventListener('click', () => {
+  if (!estado.marcados.size) return;
+  if (!estado.data) return rolarPara('secaoQuando');
+  if (!estado.hora) return rolarPara('secaoHorario');
+  abrirDados();
+});
+
+function rolarPara(id) {
+  $(id).classList.remove('escondido');
+  $(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ============================== profissionais ==============================
+function montarProfissionais() {
+  if (estado.profissionais.length <= 1) return;
+  $('caixaProfissionais').classList.remove('escondido');
+  $('selProfissional').innerHTML = estado.profissionais
+    .map((p) => `<option value="${p.id}">${escapar(p.nome)}</option>`).join('');
+  $('selProfissional').addEventListener('change', (e) => {
+    estado.profissionalId = e.target.value;
+    estado.hora = null;
+    if (estado.data) carregarHorarios();
+    atualizarBarra();
+  });
+}
+
+// ================================== datas ==================================
+function montarTira() {
+  const tira = $('tiraDatas');
+  const dias = [];
+  for (let i = 0; i < 7; i++) dias.push(somarDias(estado.inicioTira, i));
+
+  const primeiro = pedacosData(dias[0]);
+  const ultimo = pedacosData(dias[6]);
+  $('rotuloMes').textContent = primeiro.mes === ultimo.mes
+    ? `${primeiro.mes.toUpperCase()} · ${dias[0].slice(0, 4)}`
+    : `${primeiro.mes.toUpperCase()} — ${ultimo.mes.toUpperCase()}`;
+
+  tira.innerHTML = dias.map((data) => {
+    const p = pedacosData(data);
+    const passado = data < estado.hoje;
+    return `<div class="dia ${data === estado.data ? 'ativo' : ''} ${passado ? 'fechado' : ''}"
+                 data-data="${data}" ${passado ? 'data-bloqueado="1"' : ''}>
+              <small>${p.semanaCurta}</small>
+              <b>${p.dia}</b>
+              <span class="mes">${p.mes}</span>
+            </div>`;
+  }).join('');
+
+  tira.querySelectorAll('.dia').forEach((elemento) => {
+    elemento.addEventListener('click', () => {
+      if (elemento.dataset.bloqueado) return toast('Esse dia já passou.', 'erro');
+      estado.data = elemento.dataset.data;
+      estado.hora = null;
+      tira.querySelectorAll('.dia').forEach((d) => d.classList.remove('ativo'));
+      elemento.classList.add('ativo');
+      carregarHorarios();
+      atualizarBarra();
+    });
+  });
+
+  $('semanaAntes').disabled = estado.inicioTira <= estado.hoje;
+}
+
+$('semanaAntes').addEventListener('click', () => {
+  const novo = somarDias(estado.inicioTira, -7);
+  estado.inicioTira = novo < estado.hoje ? estado.hoje : novo;
+  montarTira();
+});
+$('semanaDepois').addEventListener('click', () => {
+  estado.inicioTira = somarDias(estado.inicioTira, 7);
+  montarTira();
+});
+
+// ================================= horarios ================================
+async function carregarHorarios() {
+  const secao = $('secaoHorario');
+  const grade = $('gradeHorarios');
+  secao.classList.remove('escondido');
+  grade.innerHTML = '<div class="vazio"><span class="carregando"></span></div>';
+  $('semHorario').classList.add('escondido');
+
+  try {
+    const resposta = await api(
+      `/api/horarios?data=${estado.data}&duracao=${duracaoGeral()}`
+      + (estado.profissionalId ? `&profissionalId=${estado.profissionalId}` : ''),
+    );
+    estado.livres = resposta.livres;
+
+    if (!resposta.grade.length) {
+      grade.innerHTML = '';
+      $('semHorario').textContent = 'A barbearia não abre nesse dia.';
+      $('semHorario').classList.remove('escondido');
+      return;
+    }
+    if (!resposta.livres.length) {
+      grade.innerHTML = '';
+      $('semHorario').textContent = 'Todos os horários desse dia já foram preenchidos. Escolha outro dia.';
+      $('semHorario').classList.remove('escondido');
+      return;
+    }
+
+    // mostra a grade inteira: o que estiver ocupado aparece riscado
+    grade.innerHTML = resposta.grade.map((hora) => {
+      const livre = resposta.livres.includes(hora);
+      return `<div class="hora ${livre ? '' : 'ocupado'}" data-hora="${hora}">${hora}</div>`;
+    }).join('');
+
+    grade.querySelectorAll('.hora:not(.ocupado)').forEach((elemento) => {
+      elemento.addEventListener('click', () => {
+        estado.hora = elemento.dataset.hora;
+        grade.querySelectorAll('.hora').forEach((h) => h.classList.remove('ativo'));
+        elemento.classList.add('ativo');
+        navigator.vibrate?.(12);
+        atualizarBarra();
+        rolarPara('secaoResumo');
+      });
+    });
+  } catch (erro) {
+    grade.innerHTML = `<div class="vazio">${escapar(erro.message)}</div>`;
+  }
+}
+
+// ================================== resumo =================================
+function montarResumo() {
+  const secao = $('secaoResumo');
+  if (!estado.marcados.size || !estado.data || !estado.hora) {
+    secao.classList.add('escondido');
+    return;
+  }
+  secao.classList.remove('escondido');
+  $('resumo').innerHTML = htmlResumo();
+}
+
+function htmlResumo() {
+  const p = pedacosData(estado.data);
+  const linhas = escolhidos()
+    .map((s) => `<div class="linha-flex" style="padding:5px 0">
+        <span>${escapar(s.nome)}</span><span class="espaco"></span>
+        <b style="color:var(--dourado)">${moeda(s.preco)}</b></div>`)
+    .join('');
+
+  return `
+    <div style="font-weight:800;font-size:1.05rem;margin-bottom:4px">
+      ${p.semana}, ${p.dia} de ${p.mes} · ${estado.hora}
+    </div>
+    <div style="color:var(--texto-fraco);font-size:.84rem;margin-bottom:12px">
+      Duração aproximada: ${minutosParaTexto(duracaoGeral())}
+    </div>
+    <div style="border-top:1px solid var(--linha);padding-top:10px">${linhas}</div>
+    <div class="linha-flex" style="border-top:1px solid var(--linha);margin-top:10px;padding-top:10px">
+      <b>Total</b><span class="espaco"></span>
+      <b style="color:var(--dourado);font-size:1.3rem">${moeda(totalGeral())}</b>
+    </div>`;
+}
+
+// ============================ confirmar horario ============================
+function abrirDados() {
+  $('confirmaResumo').innerHTML = htmlResumo();
+  $('campoNome').value = localStorage.getItem('gl_nome') || '';
+  $('campoTelefone').value = localStorage.getItem('gl_telefone') || '';
+  $('modalDados').classList.add('aberto');
+}
+
+$('btnFechaDados').addEventListener('click', () => $('modalDados').classList.remove('aberto'));
+
+$('campoTelefone').addEventListener('input', (e) => {
+  const d = e.target.value.replace(/\D/g, '').slice(0, 11);
+  e.target.value = d.length > 6
+    ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
+    : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
+});
+
+$('btnConfirmar').addEventListener('click', async () => {
+  const botao = $('btnConfirmar');
+  const nome = $('campoNome').value.trim();
+  const telefone = $('campoTelefone').value.replace(/\D/g, '');
+
+  if (nome.length < 2) return toast('Escreva o seu nome.', 'erro');
+  if (telefone.length < 10) return toast('Coloque o telefone com DDD.', 'erro');
+
+  botao.disabled = true;
+  botao.innerHTML = '<span class="carregando"></span> Enviando...';
+
+  try {
+    const resposta = await api('/api/agendar', {
+      method: 'POST',
+      corpo: {
+        nome,
+        telefone,
+        observacao: $('campoObs').value.trim(),
+        servicos: [...estado.marcados],
+        profissionalId: estado.profissionalId,
+        data: estado.data,
+        hora: estado.hora,
+        dispositivo: dispositivo(),
+      },
+    });
+
+    localStorage.setItem('gl_nome', nome);
+    localStorage.setItem('gl_telefone', telefone);
+
+    const p = pedacosData(resposta.agendamento.data);
+    $('modalDados').classList.remove('aberto');
+    $('sucessoTexto').textContent =
+      `${p.semana}, ${p.dia} de ${p.mes} às ${resposta.agendamento.hora} — ${moeda(resposta.agendamento.total)}`;
+    $('sucessoCodigo').textContent = resposta.agendamento.codigo;
+    $('modalSucesso').classList.add('aberto');
+    $('btnLigarAvisos').classList.toggle('escondido', pushLigado());
+
+    estado.marcados.clear();
+    estado.data = null;
+    estado.hora = null;
+    document.querySelectorAll('.servico').forEach((s) => s.classList.remove('marcado'));
+    $('secaoQuando').classList.add('escondido');
+    $('secaoHorario').classList.add('escondido');
+    atualizarBarra();
+    carregarMeus();
+  } catch (erro) {
+    toast(erro.message, 'erro');
+    if (erro.status === 409) carregarHorarios();
+  } finally {
+    botao.disabled = false;
+    botao.textContent = 'Confirmar horário';
+  }
+});
+
+$('btnFechaSucesso').addEventListener('click', () => {
+  $('modalSucesso').classList.remove('aberto');
+  trocarAba('meus');
+});
+
+$('btnLigarAvisos').addEventListener('click', () => ligarNotificacoes());
+
+// ============================== meus horarios ==============================
+async function carregarMeus() {
+  try {
+    const resposta = await api(`/api/meus?dispositivo=${encodeURIComponent(dispositivo())}`);
+    estado.meus = resposta.agendamentos;
+    conferirVez(resposta.agendamentos);
+    desenharMeus(resposta);
+  } catch {
+    /* sem internet: mantem o que ja esta na tela */
+  }
+}
+
+/** Detecta a virada "agora e a sua vez" mesmo sem push (app aberto). */
+function conferirVez(lista) {
+  for (const agendamento of lista) {
+    if (agendamento.status !== 'agendado' || !agendamento.fila) continue;
+    const anterior = estado.posicoes.get(agendamento.id);
+    const atual = agendamento.fila.posicao;
+    estado.posicoes.set(agendamento.id, atual);
+
+    if (anterior !== undefined && atual < anterior && atual <= 2 && agendamento.data === estado.hoje) {
+      avisoLocal(
+        atual <= 1 ? 'É a sua vez! 💈' : 'Você é o próximo! 💈',
+        `Seu horário é ${agendamento.hora}. Já pode ir para a ${estado.barbearia.nome}.`,
+      );
+    }
+  }
+}
+
+function desenharMeus(resposta) {
+  const caixa = $('listaMeus');
+  const lista = resposta.agendamentos || [];
+
+  if (!lista.length) {
+    caixa.innerHTML = `<div class="vazio">
+        Você ainda não tem horário marcado.<br>
+        <small>Marque na aba <b>Agendar</b>.</small>
+      </div>`;
+    return;
+  }
+
+  caixa.innerHTML = lista.map((a) => {
+    const p = pedacosData(a.data);
+    const ativo = a.status === 'agendado' || a.status === 'em_atendimento';
+    const ehHoje = a.data === resposta.hoje;
+    const proximo = ativo && ehHoje && a.fila && a.fila.posicao <= 2;
+
+    let filaTexto = '';
+    if (ativo && ehHoje && a.fila) {
+      if (a.status === 'em_atendimento') filaTexto = '<span class="etiqueta em_atendimento">Você está na cadeira</span>';
+      else if (a.fila.posicao <= 1) filaTexto = '<span class="etiqueta proximo">É a sua vez</span>';
+      else if (a.fila.posicao === 2) filaTexto = '<span class="etiqueta proximo">Você é o próximo</span>';
+      else filaTexto = `<span class="etiqueta agendado">${a.fila.posicao - 1} pessoas na frente</span>`;
+    }
+
+    return `
+      <div class="agendamento ${proximo ? 'destaque' : ''} ${a.status === 'em_atendimento' ? 'atendendo' : ''}">
+        <div class="cabeca">
+          <div class="horario">${a.hora}</div>
+          <div style="flex:1;min-width:0">
+            <div class="nome">${p.semana}, ${p.dia} de ${p.mes}</div>
+            <div class="detalhe">${escapar(a.profissional || '')} · código ${a.codigo}</div>
+          </div>
+          <span class="etiqueta ${a.status}">${ROTULOS[a.status] || a.status}</span>
+        </div>
+        <div class="detalhe">
+          ${a.servicos.map((s) => escapar(s.nome)).join(' + ')}
+          <b style="color:var(--dourado)"> · ${moeda(a.total)}</b>
+        </div>
+        ${filaTexto ? `<div style="margin-top:9px">${filaTexto}</div>` : ''}
+        ${ativo ? `<div class="acoes">
+            <button class="btn pequeno vermelho" data-cancelar="${a.codigo}">Desmarcar</button>
+          </div>` : ''}
+      </div>`;
+  }).join('');
+
+  caixa.querySelectorAll('[data-cancelar]').forEach((botao) => {
+    botao.addEventListener('click', () => cancelar(botao.dataset.cancelar));
+  });
+}
+
+async function cancelar(codigo) {
+  if (!confirm('Quer mesmo desmarcar esse horário?')) return;
+  try {
+    await api('/api/cancelar', { method: 'POST', corpo: { codigo, dispositivo: dispositivo() } });
+    toast('Horário desmarcado.', 'ok');
+    carregarMeus();
+  } catch (erro) {
+    toast(erro.message, 'erro');
+  }
+}
+
+$('btnBuscarCodigo').addEventListener('click', async () => {
+  const codigo = $('campoCodigo').value.trim().toUpperCase();
+  if (codigo.length !== 6) return toast('O código tem 6 letras e números.', 'erro');
+  try {
+    const { agendamento } = await api(`/api/agendamento/${codigo}`);
+    const p = pedacosData(agendamento.data);
+    toast(`${agendamento.cliente.nome} · ${p.dia}/${p.mes} às ${agendamento.hora} · ${ROTULOS[agendamento.status]}`, 'ok');
+    desenharMeus({ agendamentos: [agendamento], hoje: estado.hoje });
+  } catch (erro) {
+    toast(erro.message, 'erro');
+  }
+});
+
+// ================================== abas ===================================
+function trocarAba(qual) {
+  const agendar = qual === 'agendar';
+  $('telaAgendar').classList.toggle('escondido', !agendar);
+  $('telaMeus').classList.toggle('escondido', agendar);
+  $('abaAgendar').classList.toggle('ativo', agendar);
+  $('abaMeus').classList.toggle('ativo', !agendar);
+  $('barraTotal').classList.toggle('escondido', !agendar);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (!agendar) carregarMeus();
+}
+
+$('abaAgendar').addEventListener('click', () => trocarAba('agendar'));
+$('abaMeus').addEventListener('click', () => trocarAba('meus'));
+
+// ============================== notificacoes ===============================
+async function ligarNotificacoes() {
+  const resultado = await ativarNotificacoes(estado.chavePush, 'cliente');
+  if (resultado.ok) {
+    toast('Pronto! Vamos te avisar quando a sua vez estiver chegando.', 'ok');
+    api('/api/push/teste', { method: 'POST', corpo: { dispositivo: dispositivo() } }).catch(() => {});
+    $('btnLigarAvisos').classList.add('escondido');
+  } else {
+    toast(resultado.motivo, 'erro');
+  }
+  atualizarSino();
+}
+
+function atualizarSino() {
+  const sino = $('btnSino');
+  const ligado = pushLigado();
+  sino.textContent = ligado ? '🔔' : '🔕';
+  sino.style.borderColor = ligado ? 'var(--dourado)' : '';
+  sino.title = ligado ? 'Notificações ligadas' : 'Ligar as notificações';
+}
+
+$('btnSino').addEventListener('click', () => {
+  if (pushLigado()) {
+    toast('As notificações já estão ligadas neste aparelho.', 'ok');
+    return;
+  }
+  ligarNotificacoes();
+});
+
+// ================================= apoio ===================================
+function escapar(texto) {
+  return String(texto ?? '').replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+document.querySelectorAll('.fundo-modal').forEach((fundo) => {
+  fundo.addEventListener('click', (evento) => {
+    if (evento.target === fundo) fundo.classList.remove('aberto');
+  });
+});
+
+iniciar();
+
+})();
+
+ligarBotaoReiniciar();
+
+window.GL_LOGO = "img/logo.jpg";
+</script>
+</body>
+</html>

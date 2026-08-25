@@ -1,0 +1,11 @@
+# dependências
+node_modules/
+
+# dados reais da barbearia: nunca vão para o repositório
+data/banco.json
+data/banco.json.tmp
+data/backups/
+data/vapid.json
+
+# capturas de tela usadas durante o desenvolvimento
+_telas/
